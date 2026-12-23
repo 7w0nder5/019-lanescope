@@ -1,0 +1,26 @@
+{
+  "seconds": 18001,
+  "workers": 6,
+  "start": 19000000,
+  "threshold": 0.001,
+  "columns": [
+    "count",
+    "optimistic",
+    "benefit",
+    "approved",
+    "raw",
+    "ideal",
+    "ber",
+    "burst",
+    "tail"
+  ],
+  "sha256": {
+    "validation/chain.cpp": "ba077db6f652f80192ce773efd3eeeb0b6eda4fd2f82ab9995930b6695d01ab7",
+    "validation/endurance.mjs": "949899e6e6d4770d28f63d0686c91bcbeee29f5985244519884730b855a83808"
+  },
+  "binary": "e288c29f3741bb9753772f45a460b1f2dc65a43e306d04bda981c3ad3ecb6bd9",
+  "utc": "2026-12-23T15:00:16.713Z",
+  "node": "v24.22.0",
+  "platform": "win32",
+  "arch": "x64"
+}
