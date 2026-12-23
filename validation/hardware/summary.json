@@ -1,0 +1,60 @@
+{
+  "startUtc": "2026-12-23T15:08:03.617578+00:00",
+  "utc": "2026-12-23T15:08:40.657943+00:00",
+  "seconds": 37.04169819999879,
+  "node": "v24.22.0",
+  "python": "3.12.12",
+  "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+  "yosys": "Yosys 0.72 (git sha1 fef57373c)",
+  "tools": {
+    "iverilog": "iverilog.exe",
+    "vvp": "vvp.exe",
+    "yosys": "yowasp-yosys.exe"
+  },
+  "sources": {
+    "src/hardware.mjs": "a68808597987d29efd68c9837bfed7d18e10e1b12fd189f2899fe9513bfd1f6c",
+    "tests/hardware.test.mjs": "703c03abf04dc5e980f1b4555236767ccc36a2e9c851e55a10fdda2e420d7066",
+    "rtl/lanescope_pam4_equalizer.sv": "aaa737ed2075fa2aaf62dabe6ff6f0045c062d7d7debffb41be9d40f4178e5dd",
+    "rtl/lanescope_pam4_equalizer_tb.sv": "c16506f701ebd6bd566ee4f38703aeabff8ca251ad8db7a403cf539a37612729",
+    "rtl/lanescope_pam4_equalizer_formal.sv": "b0afe77c8520a287c693113961ab5d0cdcd12589af139bae8b379abfed46c332",
+    "validation/hardware/vectors.mjs": "da65125418899db37acc49f91aa1c0d9c5c13e69aa69a7ada013d2fea0d39767",
+    "validation/hardware/verify.py": "0902f7dfe3249b874657befb1c1993ce98ad3675861c9b1ed6884c763d715c25"
+  },
+  "seed": 19019,
+  "cycles": 32768,
+  "accepted": 32129,
+  "consumed": 32126,
+  "stalled": 635,
+  "resets": 3,
+  "throughput": 0.980499267578125,
+  "acceptedPerSecond": 867.3738397879677,
+  "saturations": 42,
+  "symbolErrors": 69,
+  "bitErrors": 100,
+  "pythonMismatch": 0,
+  "rtlOutputs": 32768,
+  "rtlMismatch": 0,
+  "proof": {
+    "engine": "yowasp-yosys sat",
+    "bound": 8,
+    "boundedPassed": true,
+    "temporalInduction": true
+  },
+  "synthesis": {
+    "engine": "yowasp-yosys synth",
+    "top": "lanescope_pam4_equalizer",
+    "passed": true
+  },
+  "format": {
+    "ffeTaps": 4,
+    "dfeTaps": 2,
+    "sampleBits": 16,
+    "sampleFractionBits": 8,
+    "coefficientBits": 16,
+    "coefficientFractionBits": 14,
+    "outputBits": 18,
+    "countBits": 32,
+    "rounding": "nearest, ties away from zero",
+    "overflow": "signed saturation"
+  }
+}

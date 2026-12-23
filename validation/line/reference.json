@@ -1,0 +1,19 @@
+{
+  "schema": "lanescope-line-reference-v1",
+  "python": {
+    "version": "Python 3.12.12",
+    "exitStatus": 0,
+    "maximumComplexError": 2.4414886174476437e-11
+  },
+  "ngspice": {
+    "version": "ngspice-41",
+    "exitStatus": 0,
+    "cells": 1024,
+    "maximumComplexError": 0.00013622661472882384,
+    "maximumFrequencyErrorHz": 7.152557373046875e-07
+  },
+  "commands": [
+    "python validation/line/reference.py --vectors validation/line/vectors.json --output validation/line/reference.json --ngspice <executable>",
+    "ngspice -b line.cir"
+  ]
+}

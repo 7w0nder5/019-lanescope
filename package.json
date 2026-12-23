@@ -1,0 +1,16 @@
+{
+  "name": "lanescope",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline PAM4 signal integrity and receiver laboratory",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "test": "node --test",
+    "dev": "node tools/build.mjs --dev",
+    "build": "node tools/build.mjs",
+    "examples": "node tools/examples.mjs --check",
+    "audit": "node validation/audit.mjs && node validation/paired/audit.mjs",
+    "lab": "node tools/lab.mjs"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "command": "<python executable> -B validation/fixture/reference.py",
+  "python": "3.12.12",
+  "scikitRf": "2.3.0",
+  "frequencyPoints": 129,
+  "jsToScikitRfCascadeMaximumComplexError": 5.551284527130373e-16,
+  "jsDeembedToOriginalMaximumComplexError": 1.1102314949223175e-15,
+  "scikitRfDeembedToOriginalMaximumComplexError": 8.881788432164979e-16,
+  "jsToScikitRfDeembedMaximumComplexError": 9.992018750679318e-16,
+  "repeatMeasurements": 64,
+  "maximumS21RealStandardDeviation": 0.000014689192830267615,
+  "illConditionedPoints": 129,
+  "maximumDifficultConditionNumber": 406066333.5132191,
+  "difficultStatusCounts": {
+    "ill-conditioned": 129
+  }
+}

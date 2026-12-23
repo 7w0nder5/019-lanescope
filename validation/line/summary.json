@@ -1,0 +1,73 @@
+{
+  "schema": "lanescope-line-summary-v1",
+  "status": "pass",
+  "commands": [
+    "node --test tests/channel*.test.mjs",
+    "node validation/line/generate.mjs",
+    "python validation/line/reference.py --vectors validation/line/vectors.json --output validation/line/reference.json --ngspice <executable>",
+    "node validation/line/check.mjs"
+  ],
+  "tools": {
+    "node": "v24.22.0",
+    "python": "Python 3.12.12",
+    "ngspice": "ngspice-41"
+  },
+  "results": {
+    "pythonMaximumComplexError": 2.4414886174476437e-11,
+    "ngspiceMaximumComplexError": 0.00013622661472882384,
+    "ngspiceMaximumFrequencyErrorHz": 7.152557373046875e-7,
+    "ngspiceCells": 1024,
+    "tdrInversion": {
+      "timeS": 9.811746123107852e-10,
+      "distanceM": 0.061323413269424074,
+      "reflection": -0.04547624865381638,
+      "impedanceOhm": 45.65018825512557,
+      "index": 16
+    },
+    "fitCost": 0.00015938381553829562,
+    "fitEvaluations": 106,
+    "inverseDftBenchmark": [
+      {
+        "oneSidedPoints": 129,
+        "outputSamples": 256,
+        "elapsedMs": 3.1912999999999982
+      },
+      {
+        "oneSidedPoints": 257,
+        "outputSamples": 512,
+        "elapsedMs": 11.030300000000011
+      },
+      {
+        "oneSidedPoints": 513,
+        "outputSamples": 1024,
+        "elapsedMs": 46.97829999999999
+      },
+      {
+        "oneSidedPoints": 1025,
+        "outputSamples": 2048,
+        "elapsedMs": 203.0683
+      },
+      {
+        "oneSidedPoints": 2049,
+        "outputSamples": 4096,
+        "elapsedMs": 846.2687
+      }
+    ]
+  },
+  "sourceHashes": {
+    "src/channel.mjs": "0e63e2c7d04c54469f38b0e6cc87c9e05b15af4b0fcc8cf2891263cd0f604792",
+    "src/touchstone.mjs": "c5fe1ea222c2196c6b5e6513f316f296b440708c7989f0824bad5896a5fd9280",
+    "src/tdr.mjs": "e2416380c985bf049f9ed761b9e4b9bbb50c7cf550920912bc26069ee24b8add",
+    "tests/channel.test.mjs": "25f5787c5cda7802d58745b7a106059831a1e07407a7b10fd6418537894e4a3e",
+    "tests/channel-touchstone.test.mjs": "813f6cf47fcfc2e9dbdce60f4c78017c5f764063f28c7d15d27c21301ff2dff5",
+    "tests/channel-tdr.test.mjs": "dcc45b657c94c3a4854b7d31626dd8e5016f54ed086e9eb0745d6bd007b328c4",
+    "docs/channel.md": "38f16da58ff28f11a9d1caa381415373452ea2fdaea6eb15b03aa2b0dc5d481a",
+    "validation/line/generate.mjs": "fa4a88dda015926d7339f952813650764bdb7bdf034df61946d98437dbec38d3",
+    "validation/line/reference.py": "e6b765225b24d17c693733a12a53c7f707f996f8a17410d731bcaa25cfd0519a",
+    "validation/line/check.mjs": "463325641376a7d80298b0ed0ef1342b9f23fffccb7809e6576fddb75b43fc3a"
+  },
+  "recordHashes": {
+    "validation/line/vectors.json": "e7d2235899b622824df725ba860c721fc1dd898aab3657102f4bc8a4e0588046",
+    "validation/line/reference.json": "07aa7dd5869c49b82bbba1cd97fc048255413e36dbf53fa5250325ceea0fd492"
+  }
+}

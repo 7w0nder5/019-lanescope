@@ -1,0 +1,61 @@
+{
+  "model": "educational RS(544,514) communication error correction, not a complete PCS",
+  "parameters": {
+    "fieldBits": 10,
+    "fieldOrder": 1024,
+    "primitivePolynomial": 1033,
+    "dataSymbols": 514,
+    "paritySymbols": 30,
+    "codewordSymbols": 544,
+    "correctionSymbols": 15,
+    "firstRoot": 0,
+    "lastRoot": 29,
+    "bitsPerSymbol": 10
+  },
+  "sources": {
+    "formal": "ITU-T G.709.5 (03/2024), Figure 14 and related formulae",
+    "draft": "IEEE P802.3bs D1.4, 119.2.4.5 and following allocation text",
+    "draftNotice": "IEEE P802.3bs D1.4 is a draft and is used only for the stated symbol and bit ordering",
+    "interleaverNotice": "The block interleaver is a teaching simplification and is not a complete PCS"
+  },
+  "independentReference": {
+    "runtime": "python 3.12.12",
+    "implementation": "independent polynomial-basis GF arithmetic without tables",
+    "cases": 33,
+    "correctableCases": 32,
+    "overBoundaryCases": 1,
+    "parityMismatches": 0,
+    "syndromeMismatches": 0,
+    "statusMismatches": 0,
+    "positionMismatches": 0,
+    "dataMismatches": 0,
+    "mismatchTotal": 0
+  },
+  "correction": {
+    "correctedCases": 30,
+    "correctedSymbols": 240,
+    "detectedFailure": {
+      "outcome": "detectedFailure",
+      "dataMatch": false
+    }
+  },
+  "miscorrection": {
+    "outcome": "miscorrection",
+    "dataMatch": false
+  },
+  "interleaving": {
+    "depth": 4,
+    "codewords": 7,
+    "roundTrip": true,
+    "injectedConsecutiveBits": 40,
+    "burstStatuses": [
+      "corrected",
+      "corrected",
+      "corrected",
+      "corrected",
+      "clean",
+      "clean",
+      "clean"
+    ]
+  }
+}
