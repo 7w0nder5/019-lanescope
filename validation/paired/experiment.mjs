@@ -24,7 +24,7 @@ export function draw(id,replica) {
     seed:590000000+2*id+replica,
     count:BITS/2, training:512, pattern:'IID',
     rate,length,velocity:Math.floor(pick(151,181)),impedance:pick(45,55),
-    rise:pick(0.21,0.56)*1000/rate, height:Math.floor(pick(520,970)),
+    rise:pick(0.22,0.56)*1000/rate, height:Math.floor(pick(520,970)),
     pre:pick(0,0.09),post:pick(0,0.2),inner:pick(0.9,1.1),
     loss:pick(6,17),skin:pick(1.4,4.6),via:pick(0.04,0.38),bond:pick(0.08,0.48),
     fault:Math.floor(pick(12,89)),stepZ:pick(-12,12),

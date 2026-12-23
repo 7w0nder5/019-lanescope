@@ -3,7 +3,7 @@ import { readFileSync,writeFileSync,mkdirSync,existsSync,renameSync,appendFileSy
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { isMainThread,Worker,parentPort,workerData } from 'node:worker_threads'
-import { CHANNELS,COLUMNS,trial } from './experiment.mjs'
+import { CHANNELS,COLUMNS,draw,trial } from './experiment.mjs'
 
 const chunk=128
 const sha=data=>createHash('sha256').update(data).digest('hex')
@@ -48,6 +48,10 @@ if (!isMainThread) {
   const threads=Number(process.argv[3]??4)
   if (!base||!Number.isSafeInteger(threads)||threads<1||threads>12) throw Error('Use node validation/paired/run.mjs NEW_FOLDER [THREADS]')
   const end=CHANNELS/chunk
+  for (let id=0;id<CHANNELS;id++) {
+    draw(id,0)
+    draw(id,1)
+  }
   const config={channels:CHANNELS,chunk,threads,columns:COLUMNS,sha256:sources(),node:process.version}
   const manifest=join(base,'config.json')
   if (existsSync(manifest)) {
