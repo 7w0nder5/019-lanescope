@@ -195,6 +195,26 @@ def exercise(page, temp):
     assert page.locator('#metrics strong').first.inner_text()=='16,384'
     assert page.locator('#details tbody tr').count()==17
     checkpoint('Filter paired differences down to 16 individual strata')
+    page.evaluate("()=>{location.hash='tie'}")
+    ensure(page,'tie')
+    assert page.locator('#metrics strong').nth(2).inner_text()=='0'
+    shift = page.locator('[data-option="tieChange"]')
+    shift.fill('0.1')
+    shift.press('Tab')
+    ensure(page,'tie')
+    assert page.locator('#metrics strong').last.inner_text()=='B'
+    page.locator('[data-option="tieIndex"]').select_option('1476')
+    ensure(page,'tie')
+    assert page.locator('#metrics strong').last.inner_text()=='A'
+    checkpoint('Break an exact Viterbi tie by changing one observation')
+    page.evaluate("()=>{location.hash='precision'}")
+    ensure(page,'precision')
+    for key,total in [('selection','131,072'),('all','262,144'),('holdout','131,072')]:
+        page.locator('[data-option="precisionSplit"]').select_option(key)
+        ensure(page,'precision')
+        assert page.locator('#metrics strong').first.inner_text()==total
+        assert page.locator('#details tbody tr').count()==6
+    checkpoint('Select, pool and evaluate six RTL coefficient formats')
     page.evaluate("()=>{location.hash='replay'}")
     ensure(page,'replay')
     number = page.locator('[data-option=channel]')

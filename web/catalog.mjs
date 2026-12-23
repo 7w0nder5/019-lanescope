@@ -54,11 +54,13 @@ const entries=[
   ['field','实测回放','Measurement replay',-1,'复查 17 条公开实测通道的仿真载荷结果。','Inspect simulated payload results for 17 measured transmission paths.'],
   ['study','配对实验','Paired study',-1,'同一物理通道运行两个独立载荷，在通道层面比较接收机。','Compare receivers by channel, with two independent payloads per channel.'],
   ['contrast','反馈的代价','Feedback trade-off',-1,'切换速率、走线和接收条件，比较反馈均衡挽回的错误位与新增的错误位。','Compare bits saved and errors added by feedback across rates, lengths and receiver conditions.'],
+  ['tie','等距路径','Tied paths',-1,'复查通道 50895 的两条同分路径。改变一个观测值，查看哪条路径的平方距离更小。','Compare two equal-cost paths on channel 50895. Perturb a single observation to break the tie.'],
   ['replay','逐条复算','Trial replay',-1,'输入通道编号重算两组载荷，选一组送回接收机对比和眼图。','Recompute both payloads for any channel ID and open one in the live receiver lab.'],
   ['endurance','连续主测','Endurance',-1,'检查分钟记录、分组统计与两次独立运行的数值残差。','Inspect minute records, parameter bins and numerical residuals from both runs.'],
   ['circuit','电路复核','Circuit reference',-1,'对照独立数值计算和 ngspice 分布参数电路。','Compare independent numerical and ngspice distributed circuit calculations.'],
   ['formal','硬件验证','RTL verification',-1,'查看逐周期比对、复位、反压、形式验证和综合记录。','Inspect cycle comparisons, resets, stalls, formal checks and synthesis.'],
   ['cosim','软硬件联调','Link to RTL',-1,'让合成通道与实测回放的 ADC 样本穿过同一个 RTL 核，逐符号核对定点计算。','Feed the same RTL core with simulated and measured-channel ADC streams and check every payload decision.'],
+  ['precision','系数量程','Tap precision',-1,'固定系数总位宽，比较六种 RTL 小数位配置。先在半数通道上选型，再用另一半检验。','Keep tap width fixed. Select a fractional format on half the channels and check it on the other half.'],
   ['audit','复现实验','Reproduction',-1,'检查独立求解器的观测范围、最大差异与复现入口。','Review the scope, maximum differences and reproduction commands of independent checks.']
 ]
 const chapters=[

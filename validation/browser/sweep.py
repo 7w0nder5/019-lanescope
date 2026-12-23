@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 EDGE = Path(r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe')
 shots = {'eye', 'phase', 'contour', 'trace', 'smith', 'pulse', 'tdr', 'measured',
          'spectrum', 'convergence', 'sequence', 'coding', 'interleave', 'markov',
-         'sensitivity', 'risk', 'field', 'endurance', 'study', 'cosim', 'replay', 'contrast'}
+         'sensitivity', 'risk', 'field', 'endurance', 'study', 'cosim', 'replay', 'contrast', 'tie', 'precision'}
 
 ready = """id=>document.documentElement.dataset.ready==='error'||(
   document.documentElement.dataset.view===id && document.documentElement.dataset.ready==='yes')"""

@@ -1,0 +1,104 @@
+{
+  "build": {
+    "sources": {
+      "rtl/lanescope_pam4_equalizer.sv": "aaa737ed2075fa2aaf62dabe6ff6f0045c062d7d7debffb41be9d40f4178e5dd",
+      "validation/precision/driver.cpp": "5cce2b1d464066ce1e82f859f1a499b8dec52afb6f843847134fa67f3664fdd5",
+      "validation/precision/build.py": "8b209088b05a17295d9005a63b9ada8f2853a13251200f2e65787b3aee010615"
+    },
+    "flags": [
+      "-std=c++17",
+      "-O3",
+      "-Wall",
+      "-shared",
+      "-static"
+    ],
+    "designs": [
+      {
+        "fraction": 8,
+        "script": "read_verilog -sv rtl/lanescope_pam4_equalizer.sv; chparam -set COEFF_FRAC 8 lanescope_pam4_equalizer; prep -top lanescope_pam4_equalizer; write_cxxrtl out/precision/8/design.cc",
+        "cc": "92bf568582147409fcb4235123d8e0bf5ae077cade4cbbd560ff994b1f81f054",
+        "library": "42a05ea96907b1157be046b90243e32907f95374355d5f9958a9d480c78c948c"
+      },
+      {
+        "fraction": 10,
+        "script": "read_verilog -sv rtl/lanescope_pam4_equalizer.sv; chparam -set COEFF_FRAC 10 lanescope_pam4_equalizer; prep -top lanescope_pam4_equalizer; write_cxxrtl out/precision/10/design.cc",
+        "cc": "a2853821393003ed6b506bbf0b4deb40da87653f1c6337c3b4682e32d021c326",
+        "library": "38c171b1ea25e79b0c9dd294e6126a36f19961a6272f6e4aa83ecff3cf8e0663"
+      },
+      {
+        "fraction": 12,
+        "script": "read_verilog -sv rtl/lanescope_pam4_equalizer.sv; chparam -set COEFF_FRAC 12 lanescope_pam4_equalizer; prep -top lanescope_pam4_equalizer; write_cxxrtl out/precision/12/design.cc",
+        "cc": "46127f5121c0efa85795628f994303fa3f2139827b16dfae42fcc7bd9d56ffde",
+        "library": "ec6563d78551e7575fc486721a4e10ca462c8b1a1626787703df81e71c816880"
+      },
+      {
+        "fraction": 13,
+        "script": "read_verilog -sv rtl/lanescope_pam4_equalizer.sv; chparam -set COEFF_FRAC 13 lanescope_pam4_equalizer; prep -top lanescope_pam4_equalizer; write_cxxrtl out/precision/13/design.cc",
+        "cc": "b328c87268caa0a1f678cec7a4939164c74b40fa2a89d1e4dac56dab8c4bbdb3",
+        "library": "ae4bba9980c4ae463834efb2b8ba7249e68231bca20a6f6eaf24eea8a479c382"
+      },
+      {
+        "fraction": 14,
+        "script": "read_verilog -sv rtl/lanescope_pam4_equalizer.sv; prep -top lanescope_pam4_equalizer; write_cxxrtl out/precision/14/design.cc",
+        "cc": "951b2523e2b09b46973edf9ee9a547662675c2ee0ee210eb9e5e1fcb62e2a9b3",
+        "library": "91bc9bd64e559abcb45b474d56bfc925bf08393a3d6ee4fb3528c9ab6368f7b3"
+      },
+      {
+        "fraction": 15,
+        "script": "read_verilog -sv rtl/lanescope_pam4_equalizer.sv; chparam -set COEFF_FRAC 15 lanescope_pam4_equalizer; prep -top lanescope_pam4_equalizer; write_cxxrtl out/precision/15/design.cc",
+        "cc": "5e4d2f23765c7b1b8e3b0edc66695c58d34b1022e23bba5a3c24281e64abfbc2",
+        "library": "78658a99488a94aa84a35c724e217f48471a024fa0caa985ac830884cb16885e"
+      }
+    ],
+    "runtime": "f0b10970e58343d4992b0838c6729357e8c6c299ef26eaa36a344f1a741e0dcf",
+    "yosys": "Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+    "gcc": "8.1.0"
+  },
+  "receiver": "fb07e7a602e0802caad563edf8817827970202487bfbab363a8592baacb60789",
+  "sources": {
+    "validation/population/receiver.cpp": "615000355d0d21ae70f3eb0cc7b0a0b2dc2adeffe50efac5ab8be39e9e1989e9",
+    "validation/population/population.py": "ce862bc90ebe5e235c92af2c67f0ebfdf8c4f8b0c399729e0963d47b596e5630",
+    "validation/dsp/verify.py": "a819895eef0fc5130d311e22bc5f4b103f8c139f3ee4e9c114dbd3c6a2e9b00e",
+    "validation/precision/run.py": "2044db4f28f1dd38f3413c19d2ffba4dba0d6707c52cb181ac999de115d2760f"
+  },
+  "utc": "2026-12-23T19:25:43.286401+00:00",
+  "workers": 4,
+  "frames": 262144,
+  "columns": [
+    "frame",
+    "stalls",
+    "errors8",
+    "clipped8",
+    "saturated8",
+    "errors10",
+    "clipped10",
+    "saturated10",
+    "errors12",
+    "clipped12",
+    "saturated12",
+    "errors13",
+    "clipped13",
+    "saturated13",
+    "errors14",
+    "clipped14",
+    "saturated14",
+    "errors15",
+    "clipped15",
+    "saturated15"
+  ],
+  "csvDigest": "ba37472e2bc990e3eb34ef5fff23775aa7faf50967a6ca375365427e18fa6748",
+  "fractions": [
+    8,
+    10,
+    12,
+    13,
+    14,
+    15
+  ],
+  "end": "2026-12-23T20:08:00.151818+00:00",
+  "seconds": 2536.8589999999967,
+  "outputSha256": "1dd9b5e8104247e082e2a38b0133e04508ec6af03ae6cbfd191e8d15fb24719b",
+  "archiveSha256": "9260531abbf27267fbef276dde8476541563e103656e039c6e3515aedccf8e24",
+  "numericDiscrepancies": 0,
+  "rtlMismatches": 0
+}

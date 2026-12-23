@@ -4,7 +4,8 @@ export function records(dev=false) {
   const paths={
     measurements:'measurements/results',replays:'measurements/replays',dsp:'dsp/summary',
     circuit:'line/summary',hardware:'hardware/summary',fec:'fec/summary',fixture:'fixture/summary',
-    cosim:'cosim/summary',paired:'paired/summary',population:'population/summary',audit:'audit',reference:'reference'
+    cosim:'cosim/summary',paired:'paired/summary',population:'population/summary',exact:'population/exact',
+    precision:'precision/summary',audit:'audit',reference:'reference'
   }
   const data={}
   for (const [k,path] of Object.entries(paths)) {

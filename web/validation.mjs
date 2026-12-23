@@ -2,6 +2,8 @@ import { fmt,probability,percent,integer,metric,table,curve,line,screen,barPlot,
 import { range,series } from '../src/math.mjs'
 import { BITS,CHANNELS,CELLS,PATHS,draw,trial } from '../validation/paired/experiment.mjs'
 import { contrast } from './contrast.mjs'
+import { tiedPaths } from './tie.mjs'
+import { precision } from './precision.mjs'
 
 function pairedPage(t,r) {
   const m=metric,paths=r.paths
@@ -55,6 +57,8 @@ export function validation(ctx) {
   const {id,t,evidence:e}=ctx
   const m=metric
   if (id==='study') return pairedPage(t,e.paired)
+  if (id==='tie') return tiedPaths(t,e.exact,ctx.options)
+  if (id==='precision') return precision(t,e.precision,ctx.options)
   if (id==='contrast') return contrast(t,e.paired,ctx.options)
   if (id==='replay') {
     const {channel=27,replica=0}=ctx.options
@@ -155,7 +159,7 @@ export function validation(ctx) {
         ...(e.reference?[['DFE / SciPy',integer(e.reference.sweep.rows),probability(e.reference.sweep.maxAbsolute.ber)]]:[]),
         ...(e.population?[[t('独立重建 · 不同记录','Independent replay · different rows'),integer(e.population.frames),e.population.differentRows],
           [t('独立重建 · 不同字段','Independent replay · different fields'),integer(e.population.fields),e.population.mismatches]]:[])]),
-      t('64 条 DSP 对照共享发送符号、噪声和定时激励。全量配对复算单独用通道编号生成激励，以 Python、SciPy 和 C++ 重建九条接收路径。','The 64 DSP cases share source, noise and timing inputs. The population replay generates its own inputs from channel IDs, rebuilding all nine paths with Python, SciPy and C++.'))
+      t('64 条 DSP 对照共享发送符号、噪声和定时激励。独立复算从通道编号重建九条路径。唯一差异出现在 50895 / 0，两条 Viterbi 最优路径严格等距，详见「等距路径」。','The 64 DSP cases share excitation. An independent replay rebuilt nine paths from channel IDs. The sole discrepancy at 50895 / 0 comes from two equally optimal Viterbi paths. See Tied paths.'))
   }
   throw RangeError('Evidence instrument')
 }
