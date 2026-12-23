@@ -1,0 +1,72 @@
+# LaneScope · PAM4 高速串行链路实验台
+
+**[打开实验台 ↗](https://7w0nder5.github.io/019-lanescope/)**　[离线包](https://github.com/7w0nder5/019-lanescope/releases/tag/v1.0.0)　[七组实验](docs/manual.md)　[结果与复算](docs/results.md)　[English](README.en.md)
+
+同一段 370 mm 仿真背板，同一帧 8,192 位。直接判决错了 **1,405** 位，加入前馈均衡后剩 **33** 位，再加判决反馈后剩 **11** 位。
+
+[![26.5625 GBd PAM4 眼图。左侧是 ADC 输出，右侧是同一帧经过 FFE 与 DFE 后的判决前电平](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/#eye)
+
+**这条链路能过 0.001 的误码率门槛吗？** 如果反馈支路每次读到的都是正确历史，错误会降到 7 位，得到 0.0008545。换回接收机自己的判决，11 位对应 0.001343。仅仅改变反馈历史，这一帧的判断就翻转了。
+
+打开 [符号追踪](https://7w0nder5.github.io/019-lanescope/#trace) 查看第一次出错的位置，再打开 [突发传播](https://7w0nder5.github.io/019-lanescope/#bursts) 对照两条错误序列。这里的门槛用于教学。要推断长期表现，还要考虑有限样本与错误相关性。
+
+## 自己试一次
+
+点右侧实验名称切换预设。按 `/` 搜索仪器，点图锁定光标。保存对照后再改变参数，可比较同一帧上的两次结果。手机点「调参」打开参数栏。**56 个双语页面、47 组实验**可在浏览器本地运行，下载离线包后解压并打开 `LaneScope.html` 即可。
+
+| 想查清的问题 | 从这里操作 | 核对依据 |
+| --- | --- | --- |
+| 走线上的阻抗变化在哪里 | [时域反射](https://7w0nder5.github.io/019-lanescope/#tdr) · [定位](https://7w0nder5.github.io/019-lanescope/#locate) | [RLGC 与 ngspice](docs/channel.md) |
+| 提升高频会带来多少额外噪声 | [CTLE](https://7w0nder5.github.io/019-lanescope/#ctle) · [噪声预算](https://7w0nder5.github.io/019-lanescope/#noise) | [波形生成](src/physical.mjs) |
+| 时钟环能跟上多快的变化 | [时钟恢复](https://7w0nder5.github.io/019-lanescope/#timing) · [抖动容限](https://7w0nder5.github.io/019-lanescope/#scan) | [采样环路](src/clock.mjs) |
+| 抽头越多，载荷结果越好吗 | [训练收敛](https://7w0nder5.github.io/019-lanescope/#convergence) · [留出调优](https://7w0nder5.github.io/019-lanescope/#optimize) | [结构选择](src/analysis.mjs) |
+| 逐位和整条路径的最佳决定是否一致 | [Viterbi 与 BCJR](https://7w0nder5.github.io/019-lanescope/#sequence) · [软信息](https://7w0nder5.github.io/019-lanescope/#posteriors) | [穷举短序列验证](tests/trellis.test.mjs) |
+| 一段连续错误要分到几个码字 | [链路纠错](https://7w0nder5.github.io/019-lanescope/#coding) · [交织](https://7w0nder5.github.io/019-lanescope/#interleave) | [RS(544,514) 和边界](docs/fec.md) |
+| 实测文件能否直接进入仿真 | [实测回放](https://7w0nder5.github.io/019-lanescope/#field) · [夹具去嵌](https://7w0nder5.github.io/019-lanescope/#fixture) | [原始数据与端口表](docs/measurements.md) |
+| 定点实现改变了哪些判决 | [定点误差](https://7w0nder5.github.io/019-lanescope/#arithmetic) · [软硬件联调](https://7w0nder5.github.io/019-lanescope/#cosim) | [SystemVerilog](rtl/lanescope_pam4_equalizer.sv) · [验证范围](docs/hardware.md) |
+| 定点系数该留几位小数 | [六种量程](https://7w0nder5.github.io/019-lanescope/#precision) | [逐周期对照与留出检验](docs/precision.md) |
+
+## 研究结果
+
+### 反馈历史会让多少模型越过门槛
+
+[模型 11949](https://7w0nder5.github.io/019-lanescope/#markov) 是一个单后游标例子。理想反馈 BER 为 0.0002948，实际反馈稳态 BER 为 0.001178。一次突发开始后，延续到第八个符号的概率约为 **13.34%**。这个例子的参数与页首背板实验独立。
+
+[十小时主测](https://7w0nder5.github.io/019-lanescope/#endurance) 对每组参数分别求稳态解和再生周期解。五小时对照使用另一段种子区间，两次计时存在交叠。分钟记录、分档计数和保存实例可用 JS 和 Python 复算。[计算推导](docs/methods.md) · [审计结果](validation/audit.json)
+
+### 在 131,072 条模拟通道上重放同一批数据
+
+[配对实验](https://7w0nder5.github.io/019-lanescope/#study) 按速率、长度、CTLE、ADC 和抖动分为 128 层。每条通道发送两个独立载荷，九条接收路径共享输入。每条路径累计 1,073,741,824 位，统计区间以通道为单位。点击 [逐条复算](https://7w0nder5.github.io/019-lanescope/#replay)，输入编号 `27`，选载荷 `0`，可将该组参数送回实时工作台。
+
+[反馈的代价](https://7w0nder5.github.io/019-lanescope/#contrast) 解释了默认实验之外的另一面。DFE 在 56,277 条通道上减少了错误，在 26,358 条上增加了错误。把两次载荷按通道合并，改善组少错 953,500 位，变差组多错 1,112,345 位。变差的通道更少，合计新增的错误却更多。
+
+[![按插损分组比较接收路径](docs/media/study-zh-1440.png)](https://7w0nder5.github.io/019-lanescope/#study)
+
+**为什么两套接收机只在一帧上相差两位？** Python、SciPy 与 C++ 从通道编号重新生成全部 262,144 帧。4,194,304 个统计字段中，唯一差异是通道 50895 第 0 帧的 Viterbi 误码数。精确整数运算确认两条路径同为最优。[改变一个观测值](https://7w0nder5.github.io/019-lanescope/#tie)，看两条路径如何分出高低。[原始差异](validation/population/summary.json) · [逐符号证明](validation/population/exact.py)
+
+### 16 位系数，小数位越多越好吗
+
+把同一份 RTL 展开为六种格式，累计核对 **4,252,397,856 个时钟周期**。在一半通道上，12 位小数的总错误位数最少。换到另一半通道，12 位比默认的 14 位少错 1,355,408 位。几乎全部差别来自默认格式把抽头限制在可用范围内的那些帧。12 位和 10 位只差 157 位，分层区间包含零。
+
+[切换选型集与留出集](https://7w0nder5.github.io/019-lanescope/#precision) · [硬件实验设计](docs/precision.md) · [原始记录](validation/precision/precision.csv.gz) · [配对区间](validation/precision/comparison.json)
+
+## 本地复现
+
+Node.js 22 及以上，无需安装 npm 依赖。输出目录名要用新名字。
+
+```sh
+node tools/lab.mjs run backplane --coded --tune --out first
+node tools/lab.mjs capture first/capture.lsc
+node tools/lab.mjs model 11949
+node tools/lab.mjs trial 27 0
+node --test
+node tools/build.mjs
+node validation/audit.mjs
+node validation/paired/audit.mjs
+node validation/precision/audit.mjs
+node tools/check.mjs
+```
+
+[命令与数据格式](docs/formats.md) · [实验参数](src/settings.mjs) · [全部预设读数](examples/results.csv) · [独立验证步骤](docs/validation.md) · [自动检查](https://github.com/7w0nder5/019-lanescope/actions)
+
+本项目面向电子科学与技术教学。外部数据是公开测量的散射参数，发送载荷和接收机由软件模拟。RTL 完成仿真、部分性质的形式验证与综合检查。实际器件时序、功耗、实物误码率及协议合规需要独立的硬件测试。

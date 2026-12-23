@@ -1,0 +1,78 @@
+# LaneScope · PAM4 serial link lab
+
+**[Open the lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · [Offline release](https://github.com/7w0nder5/019-lanescope/releases/tag/v1.0.0) · [Checks](https://github.com/7w0nder5/019-lanescope/actions) · [中文](README.md)
+
+The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC output gives **1,405 errors**. A feedforward equalizer brings that count to **33**. Adding decision feedback leaves **11**.
+
+[![ADC and equalized eyes for a 26.5625 GBd PAM4 frame](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
+
+**Would the link pass a BER threshold of 0.001?** Feeding the receiver the correct symbol history yields 7 errors, or 0.0008545. Feeding back its own decisions gives 11 errors, or 0.001343. The history alone flips the decision on this frame.
+
+Open [Symbol trace](https://7w0nder5.github.io/019-lanescope/?lang=en#trace) to inspect the first error, then [Burst errors](https://7w0nder5.github.io/019-lanescope/?lang=en#bursts) to compare the two histories. The threshold is an exercise. A finite frame leaves uncertainty about long-run error rates.
+
+## Run your own experiment
+
+Extract the offline ZIP and open `LaneScope.html`. Use the language button in the top bar. The [hosted lab](https://7w0nder5.github.io/019-lanescope/?lang=en) has the same 56 instruments and 47 presets. Everything runs locally, including network file import. A package manager and a server are unnecessary for browser use.
+
+- Click the experiment name in Controls to load a preset. Press `/` to search for an instrument. On mobile, tap Tune to open Controls.
+- Click a chart to pin a cursor, use arrow keys to move it and Esc to release it. Hold Shift for larger steps.
+- Save a snapshot, change one setting and inspect the change in physical-link DFE BER. Restore A to replay the saved settings. A new preset disconnects an imported network.
+- Export a standalone report for the current chart and a JSON project for the physical settings. Keep imported Touchstone data separately. Reloading resets the lab.
+
+| Experiment | What to inspect |
+| --- | --- |
+| [Time-domain reflectometry](https://7w0nder5.github.io/019-lanescope/?lang=en#tdr) | Move the impedance step, then compare the reflection delay and the nominal two-way travel time. [Line model](docs/channel.md) |
+| [CTLE](https://7w0nder5.github.io/019-lanescope/?lang=en#ctle) | Increase boost and check the noise budget as well as the eye. |
+| [Timing](https://7w0nder5.github.io/019-lanescope/?lang=en#timing) | Add a frequency offset. Compare fixed and decision-directed clocks. |
+| [Tuning](https://7w0nder5.github.io/019-lanescope/?lang=en#optimize) | Fit 30 layouts on the first 70% of training. Select on the training tail, refit, then score the payload. |
+| [Sequence detection](https://7w0nder5.github.io/019-lanescope/?lang=en#sequence) | Compare Viterbi and bitwise BCJR on a 16-state target. Use the calibration plot to check the likelihood model. |
+| [Coded frame](https://7w0nder5.github.io/019-lanescope/?lang=en#coding) | Send eight RS(544,514) words through the physical model. Compare the 43,520 wire bits with the 41,120 recovered information bits. |
+| [Measured channels](https://7w0nder5.github.io/019-lanescope/?lang=en#field) | Inspect 17 through paths from two public measurement sets. Only the S-parameters come from measurements. |
+| [Link to RTL](https://7w0nder5.github.io/019-lanescope/?lang=en#cosim) | Compare fixed-point output and Gray decisions on 294,912 payload symbols, including 21,323 cycles of backpressure. |
+
+## Reproduce two studies
+
+The [feedback model](https://7w0nder5.github.io/019-lanescope/?lang=en#markov) isolates one postcursor. In case 11949, known history predicts a BER of 0.0002948. Actual feedback has a stationary BER of 0.001178. Once a burst starts, it reaches at least eight symbols with probability 0.1334. This separate example is independent of the backplane above.
+
+The [ten-hour run](https://7w0nder5.github.io/019-lanescope/?lang=en#endurance) solves each model by stationary balance and renewal analysis. A separate five-hour control covers a disjoint seed range. Their wall times overlap. Each minute records cumulative bins and three examples per worker. JavaScript and a Python 16-state calculation revisit the saved examples. The total counts model evaluations. [Minute audit](validation/audit.json) · [Python comparison](validation/reference.json)
+
+The [paired study](https://7w0nder5.github.io/019-lanescope/?lang=en#study) covers 131,072 simulated channels in 128 equally weighted strata. Two independent payloads per channel yield 1,073,741,824 bits per receiver path. Uncertainty estimates average the two payloads first, retaining the channel as the sampling unit. A second pass in reverse order checks repeatability and contributes no additional observations.
+
+The [feedback trade-off](https://7w0nder5.github.io/019-lanescope/?lang=en#contrast) is easy to miss. Compared with feedforward equalization alone, DFE saved 953,500 errors across 56,277 channels and added 1,112,345 across 26,358 channels. Feedback helped more channels than it hurt, yet the total error count increased.
+
+[![Paired receiver results by channel loss](docs/media/study-en-1440.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#study)
+
+**How much precision can a 16-bit tap afford?** Six elaborations of the same RTL ran for a combined 4,252,397,856 simulated cycles. Twelve fractional bits gave the fewest errors on the selection set. On held-out channels it saved 1,355,408 bit errors against the default 14, concentrated in frames where the 14-bit fraction clipped at least one tap. The gap against ten fractional bits was only 157 errors and its interval includes zero. [Explore tap precision](https://7w0nder5.github.io/019-lanescope/?lang=en#precision) · [Cycle checks](docs/precision.md) · [Paired differences](validation/precision/comparison.json)
+
+An independent Python, SciPy and C++ replay regenerated all 262,144 frames from channel IDs. Only one of 4,194,304 fields differed. On channel 50895, payload 0, two Viterbi paths give 1,064 and 1,062 bit errors. Exact integer metrics prove both minimize the same cost. [Break the tie](https://7w0nder5.github.io/019-lanescope/?lang=en#tie) by perturbing one observation. [Raw comparison](validation/population/summary.json) · [Proof](validation/population/exact.py)
+
+Open [Trial replay](https://7w0nder5.github.io/019-lanescope/?lang=en#replay), enter channel 27, select payload 0 and apply it. The CLI command below reconstructs the same record from its channel and payload IDs. [Raw rows](validation/paired/paired.csv.gz) · [Column names](validation/paired/record.json) · [Summary](validation/paired/summary.json)
+
+## Command line
+
+Use Node.js 22 or later. No npm dependencies. Choose a fresh directory for each export.
+
+```sh
+node tools/lab.mjs list
+node tools/lab.mjs run backplane --coded --tune --out first
+node tools/lab.mjs capture first/capture.lsc
+node tools/lab.mjs model 11949
+node tools/lab.mjs trial 27 0
+node --test
+node tools/build.mjs
+node validation/audit.mjs
+node validation/paired/audit.mjs
+node validation/precision/audit.mjs
+node tools/check.mjs
+```
+
+`first` contains project settings, metrics, a per-symbol CSV, a binary ADC recording, S2P data and both floating and fixed-point taps. `capture` slices the recorded samples with zero threshold offset. For a four-port input, check the pinout before selecting the near and far pairs.
+
+```sh
+node tools/lab.mjs run backplane --s4p P1TX1_P2RX1.s4p --order "13|24"
+node tools/lab.mjs deembed assembly.s2p left.s2p right.s2p dut
+```
+
+The public [TE Connectivity backplane](https://www.ieee802.org/3/100GCU/public/ChannelData/TEC_11_0512/shanbhag_02_0511.pdf) and [Amphenol cable](https://www.ieee802.org/3/ck/public/adhoc/mar04_20/matoglu_3ck_adhoc_01_030420.pdf) examples use ports 1 and 3 at the near end, 2 and 4 at the far end. See [source archives and replay settings](docs/measurements.md), [formats](docs/formats.md), [methods](docs/methods.md) and [validation commands](docs/validation.md) for details.
+
+LaneScope is a teaching model. The measured-channel payloads, clocks and receivers are simulated. The RTL checks cover cycle-level comparisons, specific control and counter properties, and synthesis. Timing closure, power, physical BER and standards compliance require bench or device-specific work.

@@ -1,0 +1,64 @@
+{
+  "utc": "2026-12-23T19:17:24.703324+00:00",
+  "end": "2026-12-23T20:19:09.659069+00:00",
+  "seconds": 3704.9530000000013,
+  "frames": 262144,
+  "workers": 2,
+  "python": "3.12.12",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "sources": {
+    "validation/population/receiver.cpp": "615000355d0d21ae70f3eb0cc7b0a0b2dc2adeffe50efac5ab8be39e9e1989e9",
+    "validation/population/population.py": "ce862bc90ebe5e235c92af2c67f0ebfdf8c4f8b0c399729e0963d47b596e5630",
+    "validation/dsp/verify.py": "a819895eef0fc5130d311e22bc5f4b103f8c139f3ee4e9c114dbd3c6a2e9b00e"
+  },
+  "archiveCsvSha256": "ba37472e2bc990e3eb34ef5fff23775aa7faf50967a6ca375365427e18fa6748",
+  "reconstructedCsvSha256": "0bb46a954f99ef9591f88f7162a018d9e8bf932ef3fdfca0936c0164fcf55597",
+  "fields": 4194304,
+  "mismatches": 1,
+  "differentRows": 1,
+  "differences": {
+    "id": 0,
+    "replica": 0,
+    "seed": 0,
+    "milliDb": 0,
+    "clips": 0,
+    "adc": 0,
+    "linear": 0,
+    "dfe": 0,
+    "oracle": 0,
+    "nlms": 0,
+    "rls": 0,
+    "viterbi": 1,
+    "bcjr": 0,
+    "fixed": 0,
+    "longest": 0,
+    "limited": 0
+  },
+  "sums": {
+    "id": 17179738112,
+    "replica": 131072,
+    "seed": 154699319607296,
+    "milliDb": 4087383420,
+    "clips": 546657,
+    "adc": 99617061,
+    "linear": 35762759,
+    "dfe": 35921604,
+    "oracle": 24200780,
+    "nlms": 45115523,
+    "rls": 35891788,
+    "viterbi": 33735005,
+    "bcjr": 32621752,
+    "fixed": 40148866,
+    "longest": 729548,
+    "limited": 17058
+  },
+  "examples": [
+    {
+      "frame": 101790,
+      "field": "viterbi",
+      "original": 1064,
+      "independent": 1062
+    }
+  ]
+}

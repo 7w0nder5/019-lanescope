@@ -1,0 +1,18 @@
+LaneScope 1.0.0  /  PAM4 高速串行链路实验台
+
+解压整个 ZIP，双击 LaneScope.html。选择「接收眼图」，在 ADC 和 FFE + DFE 两个标签间切换。
+计算和文件解析在本地完成。点击 GitHub 链接才会离开实验台。
+使用导出菜单保存实验设置。外部网络文件需要另行保存。
+中文手册在 docs/manual.md，复核说明在 docs/validation.md。
+
+Extract the ZIP and open LaneScope.html. Switch between ADC and FFE + DFE.
+Computation and imports run locally. Save the project JSON and any network files separately.
+Start with README.en.md. The browser lab requires no package manager or server.
+Node.js 22+ is needed only for command-line use, rebuilding and automated tests.
+
+node tools/lab.mjs run backplane
+node tools/lab.mjs trial 27 0
+node --test
+
+MANIFEST.sha256 covers every file in this bundle except the manifest itself.
+The separate ZIP checksum is published alongside the archive.
