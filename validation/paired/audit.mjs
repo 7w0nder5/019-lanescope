@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import assert from 'node:assert/strict'
-import { BITS,CHANNELS,PATHS,COLUMNS,trial } from './experiment.mjs'
+import { BITS,CELLS,CHANNELS,PATHS,COLUMNS,trial } from './experiment.mjs'
 
 const sha=data=>createHash('sha256').update(data).digest('hex')
 const root='validation/paired/'
@@ -23,6 +23,8 @@ const rows=csv.toString('ascii').trimEnd().split('\n')
 assert.equal(rows.shift(),COLUMNS.join(','))
 assert.equal(rows.length,record.trials)
 const totals=new Array(PATHS.length).fill(0)
+const strata=Array.from({length:CELLS},()=>({n:0,sum:0,squares:0,saved:0,added:0,better:0,worse:0}))
+let first=0
 const replay=process.argv.includes('--full')?1:8191
 let witnesses=0,previous
 for (const [idx,line] of rows.entries()) {
@@ -43,12 +45,25 @@ for (const [idx,line] of rows.entries()) {
   }
   assert.ok(fields[14]>=0 && fields[14]<=BITS/2 && fields[14]<=fields[7])
   assert.ok(fields[15]>=0 && fields[15]<=6)
+  const difference=fields[COLUMNS.indexOf('dfe')]-fields[COLUMNS.indexOf('linear')]
+  if (!replica) first=difference
+  else {
+    const r=strata[id%CELLS],d=first+difference
+    r.n++
+    r.sum+=d
+    r.squares+=d*d
+    r.added+=Math.max(0,d)
+    r.saved+=Math.max(0,-d)
+    r.better+=Number(d<0)
+    r.worse+=Number(d>0)
+  }
   if (idx%replay===0 || idx===rows.length-1) {
     assert.equal(trial(id,replica),line)
     witnesses++
   }
 }
 assert.equal(summary.bitsPerReceiver,record.trials*BITS)
+assert.deepEqual(strata,summary.dfeVsLinear)
 PATHS.forEach((name,i)=>{
   assert.equal(summary.receivers[name].errors,totals[i])
   assert.equal(summary.receivers[name].ber,totals[i]/summary.bitsPerReceiver)

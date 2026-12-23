@@ -187,6 +187,14 @@ def exercise(page, temp):
                 assert results[detector]['bitErrors']==case[detector]
             checkpoint('External S4P reproduction '+key)
 
+    page.evaluate("()=>{location.hash='contrast'}")
+    ensure(page,'contrast')
+    for k,value in [('ctleBand','1'),('adcBand','0'),('rjBand','1')]:
+        page.locator(f'[data-option="{k}"]').select_option(value)
+        ensure(page,'contrast')
+    assert page.locator('#metrics strong').first.inner_text()=='16,384'
+    assert page.locator('#details tbody tr').count()==17
+    checkpoint('Filter paired differences down to 16 individual strata')
     page.evaluate("()=>{location.hash='replay'}")
     ensure(page,'replay')
     number = page.locator('[data-option=channel]')

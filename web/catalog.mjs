@@ -53,6 +53,7 @@ const entries=[
 
   ['field','实测回放','Measurement replay',-1,'复查 17 条公开实测通道的仿真载荷结果。','Inspect simulated payload results for 17 measured transmission paths.'],
   ['study','配对实验','Paired study',-1,'同一物理通道运行两个独立载荷，在通道层面比较接收机。','Compare receivers by channel, with two independent payloads per channel.'],
+  ['contrast','反馈的代价','Feedback trade-off',-1,'切换速率、走线和接收条件，比较反馈均衡挽回的错误位与新增的错误位。','Compare bits saved and errors added by feedback across rates, lengths and receiver conditions.'],
   ['replay','逐条复算','Trial replay',-1,'输入通道编号重算两组载荷，选一组送回接收机对比和眼图。','Recompute both payloads for any channel ID and open one in the live receiver lab.'],
   ['endurance','连续主测','Endurance',-1,'检查分钟记录、分组统计与两次独立运行的数值残差。','Inspect minute records, parameter bins and numerical residuals from both runs.'],
   ['circuit','电路复核','Circuit reference',-1,'对照独立数值计算和 ngspice 分布参数电路。','Compare independent numerical and ngspice distributed circuit calculations.'],

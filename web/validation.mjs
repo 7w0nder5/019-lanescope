@@ -1,6 +1,7 @@
 import { fmt,probability,percent,integer,metric,table,curve,line,screen,barPlot,field,select } from './charts.mjs'
 import { range,series } from '../src/math.mjs'
 import { BITS,CHANNELS,CELLS,PATHS,draw,trial } from '../validation/paired/experiment.mjs'
+import { contrast } from './contrast.mjs'
 
 function pairedPage(t,r) {
   const m=metric,paths=r.paths
@@ -54,6 +55,7 @@ export function validation(ctx) {
   const {id,t,evidence:e}=ctx
   const m=metric
   if (id==='study') return pairedPage(t,e.paired)
+  if (id==='contrast') return contrast(t,e.paired,ctx.options)
   if (id==='replay') {
     const {channel=27,replica=0}=ctx.options
     const config=draw(channel,replica)
@@ -150,8 +152,10 @@ export function validation(ctx) {
       [line(t('复算载荷','Replayed payloads'),t('样本序号','Case'),t('错误位','Bit errors'),[curve('DFE',range(errors.length),errors,{points:true})])],
       table(headers,[...values.map(([k,v])=>[k,integer(a.count[k]),probability(v)]),
         ['S4P / mixed',integer(r.complexValues),probability(Math.max(r.board.maxComplexError,r.cable.maxComplexError))],
-        ...(e.reference?[['DFE / SciPy',integer(e.reference.sweep.rows),probability(e.reference.sweep.maxAbsolute.ber)]]:[])]),
-      t('Python 与 JavaScript 共享发送符号、噪声激励和采样抖动，独立计算传播、卷积、采样与均衡。复现脚本位于仓库 validation 目录。','Python and JavaScript share symbols, noise excitation and timing perturbations. Propagation, filtering, sampling and equalization are computed independently. See validation in the repository.'))
+        ...(e.reference?[['DFE / SciPy',integer(e.reference.sweep.rows),probability(e.reference.sweep.maxAbsolute.ber)]]:[]),
+        ...(e.population?[[t('独立重建 · 不同记录','Independent replay · different rows'),integer(e.population.frames),e.population.differentRows],
+          [t('独立重建 · 不同字段','Independent replay · different fields'),integer(e.population.fields),e.population.mismatches]]:[])]),
+      t('64 条 DSP 对照共享发送符号、噪声和定时激励。全量配对复算单独用通道编号生成激励，以 Python、SciPy 和 C++ 重建九条接收路径。','The 64 DSP cases share source, noise and timing inputs. The population replay generates its own inputs from channel IDs, rebuilding all nine paths with Python, SciPy and C++.'))
   }
   throw RangeError('Evidence instrument')
 }

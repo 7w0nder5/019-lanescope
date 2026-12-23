@@ -69,7 +69,7 @@ def channel(c, f):
     return through * np.exp(1j * w * length / v)
 
 
-def waveform(c, data):
+def synthesize(c, data):
     rs = c['rate'] * 1e9
     f = np.fft.rfftfreq(N, 1 / (rs * SPS))
     sigma = c['rise'] * 1e-12 / 2.5631031310892
@@ -83,11 +83,9 @@ def waveform(c, data):
     def invert(z):
         return np.fft.fftshift(np.fft.irfft(z))
 
-    compare('impulse', invert(h), data['impulse'], 1e-10)
     symbols = data['symbols']
     inner = np.where(abs(symbols) == 1, c['inner'] * symbols, symbols)
     tx = np.convolve(inner, [-c['pre'], 1 - abs(c['pre']) - abs(c['post']), -c['post']], mode='same')
-    compare('tx', tx, data['tx'], 1e-13)
 
     def modulate(x, response):
         pulse = np.convolve(invert(response), np.ones(SPS))[:N]
@@ -101,6 +99,13 @@ def waveform(c, data):
     cross = np.interp(grid - c['skew'] * SPS, grid, aggressor)
     noise = np.append(fftconvolve(data['white'], invert(rx)), 0.) / np.linalg.norm(invert(pole))
     result = target + cross * 10 ** (c['coupling'] / 20) + noise * c['noise'] * 6 / c['height']
+    return result, invert(h), tx, abs(channel(c, np.array([rs/2]))[0])
+
+
+def waveform(c, data):
+    result, impulse, tx, _ = synthesize(c, data)
+    compare('impulse', impulse, data['impulse'], 1e-10)
+    compare('tx', tx, data['tx'], 1e-13)
     compare('wave', result, data['wave'])
     return result
 

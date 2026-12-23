@@ -63,13 +63,21 @@ def summarize(matrix):
                                ber=selected.mean(axis=0).tolist()))
     assert sum(b['n'] for b in levels) == len(channels)
     strata = channels.reshape(-1, STRATA, len(PATHS)).mean(axis=0)
+    # Pair both payloads first. Retain integer sufficient statistics for
+    # the follow-up contrast so the UI can pool arbitrary sets of strata.
+    delta = (errors[:, PATHS.index('dfe')]-errors[:, PATHS.index('linear')]).reshape(-1, 2).sum(axis=1)
+    contrast = []
+    for group in delta.reshape(-1, STRATA).T:
+        contrast.append(dict(n=len(group), sum=int(group.sum()), squares=int(group@group),
+                             saved=int(-group[group<0].sum()), added=int(group[group>0].sum()),
+                             better=int(np.sum(group<0)),worse=int(np.sum(group>0))))
     factors = {}
     for key, shift, mask in [('baud', 0, 3), ('length', 2, 3), ('boost', 4, 1), ('adcBits', 5, 1), ('jitter', 6, 1)]:
         values = (np.arange(STRATA) >> shift) & mask
         factors[key] = [strata[values == v].mean(axis=0).tolist() for v in range(mask + 1)]
     return dict(channels=len(channels), strata=STRATA, perCell=len(channels) // STRATA, replicas=2,
                 transmissions=n, bitsPerReceiver=n * NEVENTS, paths=PATHS, receivers=receivers,
-                lossBins=levels, factors=factors, stratumMeans=strata.tolist(),
+                lossBins=levels, factors=factors, stratumMeans=strata.tolist(), dfeVsLinear=contrast,
                 clippedRuns=int(np.sum(matrix[:, 4] > 0)), limitedFixedRuns=int(np.sum(matrix[:, 15] > 0)),
                 longestDfeBurst=int(matrix[:, 14].max()))
 
