@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync,writeFileSync,mkdirSync,statSync } from 'node:fs'
+import { existsSync,readFileSync,writeFileSync,mkdirSync,statSync } from 'node:fs'
 import { resolve,join } from 'node:path'
 import { PRESETS,preset } from '../src/presets.mjs'
 import { readProject,projectJson } from '../src/settings.mjs'
@@ -53,7 +53,10 @@ function parse(args) {
 
 function execute(source,args) {
   const options=parse(args)
-  const c=typeof source==='object'?source:PRESETS.some(p=>p.id===source)?preset(source).config:readProject(read(source))
+  const known=PRESETS.some(p=>p.id===source)
+  if (known&&existsSync(source)&&statSync(source).isFile())
+    throw Error('Ambiguous project and preset. Use ./'+source+' for the file or examples/'+source+'.json for the preset')
+  const c=typeof source==='object'?source:known?preset(source).config:readProject(read(source))
   let network=null
   if (options.has('--s2p')) network=readNetwork(read(options.get('--s2p')),2)
   if (options.has('--s4p')) network=readNetwork(read(options.get('--s4p')),4,options.get('--order'))
@@ -100,6 +103,8 @@ function command(args) {
     return {config,pi,transition,loss,raw,ideal,ber,ser,burst,tail}
   }
   if (name==='capture'&&args.length===2) {
+    const stat=statSync(a)
+    if (!stat.isFile()||stat.size<32||stat.size>32+3*16384) throw RangeError('Capture extent')
     const {values,symbols,bits,seed,rateHz}=readCapture(readFileSync(a))
     const {bitErrors,ber,evm}=score(symbols,values.map(sliced),values)
     return {count:values.length,bits,seed,rateHz,zeroOffsetAdc:{bitErrors,ber,evm}}

@@ -8,6 +8,17 @@ import { TIMING_APERTURE_UI,txFrequencyResponse,frontEndResponse,receiverNoiseBu
 import { frontend } from '../web/frontend.mjs'
 
 const IDS=['tx','ctle','noise','adc','timing','loop','spectrum','scan']
+test('spectral peaks exclude tied DC and distinguish zero AC power',()=>{
+  const link=simulate({count:2048,training:256,jitter:0,wander:0,ppm:0})
+  const ctx=context(link,'spectrum')
+  const zero=frontend(ctx)
+  assert.equal(zero.metrics[2].value,'—')
+  assert.equal(zero.detail.rows[1][1],'—')
+  ctx.memo=()=>({injected:[1,2,0],residual:[1,0,1],frequency:[0,.25,.5],segments:1})
+  const tied=frontend(ctx)
+  assert.equal(tied.metrics[2].value,'0.25')
+  assert.equal(tied.detail.rows[1][1],'0.5')
+})
 const close=(actual,expected,tolerance=1e-10)=>assert.ok(Math.abs(actual-expected)<=tolerance,actual+' != '+expected)
 
 function context(link,id,language='en',options={}) {

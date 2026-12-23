@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join,resolve } from 'node:path'
 import { mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync } from 'node:fs'
 import { simulate } from '../src/link.mjs'
 import { artifact,fullSummary,readCapture,adcCapture,TRACE_HEADERS } from '../src/exchange.mjs'
@@ -125,6 +125,20 @@ test('archived experiment address reproduces the DFE and both sequence receivers
   assert.equal(result.record.fixed,metrics.hardware.bitErrors)
   assert.equal(result.record.seed,590262143)
   for (const pair of [['131072','0'],['-1','0'],['0','2']]) assert.equal(run('trial',...pair).status,1)
+})
+test('CLI rejects preset collisions and out-of-range captures before reading the payload',t=>{
+  const cwd=mkdtempSync(join(tmpdir(),'lanescope-collision-'))
+  t.after(()=>rmSync(cwd,{recursive:true,force:true}))
+  const local=(...args)=>spawnSync(process.execPath,[resolve('tools/lab.mjs'),...args],{encoding:'utf8',cwd})
+  writeFileSync(join(cwd,'backplane'),readFileSync('examples/jump.json'))
+  const collision=local('run','backplane')
+  assert.equal(collision.status,1)
+  assert.match(collision.stderr,/Ambiguous project/)
+  assert.equal(JSON.parse(local('run','./backplane').stdout).config.length,65)
+  writeFileSync(join(cwd,'large.lsc'),new Uint8Array(32+3*16384+1))
+  const large=local('capture','large.lsc')
+  assert.equal(large.status,1)
+  assert.match(large.stderr,/Capture extent/)
 })
 test('CLI rejects ambiguous inputs and invalid numeric seeds',()=>{
   for (const args of [

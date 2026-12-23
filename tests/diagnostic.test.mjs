@@ -154,6 +154,20 @@ test('response uses pulse insertion loss and the nearest full-grid group-delay b
   assert.equal(diagnostics.groupDelayAtNearestS,full.groupDelayAtNearestS)
 })
 
+test('coupling uses the complete pulse and applies fractional skew before locating the peak',()=>{
+  const config={...link.config,skew:-0.03125,coupling:-20}
+  const time=link.data.pulse.time
+  const rxPulse=new Float64Array(time.length)
+  const crossPulse=new Float64Array(time.length)
+  rxPulse[1051]=2
+  crossPulse[1677]=-3
+  const view=channels(context('coupling','en',{config,data:{pulse:{time,rxPulse,crossPulse}}}))
+  assert.equal(view.metrics[2].value,'0.15')
+  assert.equal(view.metrics[3].value,'7.5%')
+  assert.equal(view.plots[1].lines[0].y.length,time.length)
+  assert.equal(view.plots[1].lines[0].y[1051],2)
+  for (const i of [1676,1677]) assert.ok(Math.abs(view.plots[1].lines[1].y[i]+.15)<1e-14)
+})
 test('fixture repeatability is deterministic and drives curve, table, and metrics',()=>{
   const first=fixtureClosure(link.config),second=fixtureClosure(link.config)
   assert.deepEqual(first,second)

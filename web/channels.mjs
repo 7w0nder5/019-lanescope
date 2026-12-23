@@ -1,4 +1,5 @@
-import { fmt,percent,integer,metric,table,curve,line,field,select,screen,barPlot } from './charts.mjs'
+import { fmt,percent,integer,metric,table,curve,line,select,screen,barPlot } from './charts.mjs'
+import { SPS } from '../src/physical.mjs'
 import { topologyProfile,frequencyDiagnostics,pulsePeaks,timeDomainDiagnostics,fixtureClosure,measurementEvidence } from '../src/diagnostic.mjs'
 
 const db=pair=>20*Math.log10(Math.max(1e-15,Math.hypot(...pair)))
@@ -72,13 +73,18 @@ export function channels(ctx) {
       t('图表直接展示保留的公开测量派生量和接收机回放统计。','The plots directly show retained public-measurement derivatives and receiver replay statistics.'))
   }
   if (id==='coupling') {
-    const p=link.data.pulse,n=193,take=Array.from({length:n},(_,i)=>Math.round(i*(p.time.length-1)/(n-1))),x=take.map(i=>p.time[i])
-    const clean=take.map(i=>p.rxPulse[i]),gain=10**(c.coupling/20),shift=c.skew*16
-    const cross=take.map(i=>gain*at(p.crossPulse,i-shift)),peak=Math.max(...cross.map(Math.abs)),main=Math.max(...clean.map(Math.abs))
+    const p=link.data.pulse,gain=10**(c.coupling/20),shift=c.skew*SPS
+    const cross=p.crossPulse.map((_,i)=>gain*at(p.crossPulse,i-shift))
+    const peak=Math.max(...cross.map(Math.abs)),main=Math.max(...p.rxPulse.map(Math.abs))
+    const full=Array.from({length:p.time.length},(_,i)=>i)
+    const plot=(name,indices)=>line(name,t('时间','Time · UI'),t('幅度','Amplitude'),[
+      curve(t('主通道','Victim'),indices.map(i=>p.time[i]),indices.map(i=>p.rxPulse[i]),{color:0}),
+      curve(t('干扰源','Aggressor'),indices.map(i=>p.time[i]),indices.map(i=>cross[i]),{color:1})])
     return screen([m(t('耦合设置','Coupling setting'),fmt(c.coupling),'dB'),m(t('相对时延','Relative delay'),fmt(c.skew),'UI'),m(t('串扰峰值','Crosstalk peak'),fmt(peak)),m(t('峰值比','Peak ratio'),percent(peak/Math.max(1e-15,main)))],
-      [line(t('主通道与干扰脉冲','Victim and aggressor pulses'),t('时间','Time · UI'),t('幅度','Amplitude'),[curve(t('主通道','Victim'),x,clean,{color:0}),curve(t('干扰源','Aggressor'),x,cross,{color:1})])],
+      [plot(t('主通道与干扰脉冲','Victim and aggressor pulses'),full.filter(i=>Math.abs(p.time[i])<=6)),
+       plot(t('完整窗口','Full window'),full)],
       table([t('分量','Component'),t('峰值','Peak'),t('来源','Source')],[[t('主通道','Victim'),fmt(main),t('当前链路','Current link')],[t('相邻串扰','Crosstalk'),fmt(peak),t('独立干扰流','Independent aggressor')]]),
-      t('主通道与干扰源分别计算。耦合为幅度 dB，时延以 UI 表示。','Victim and aggressor are computed separately. Coupling is amplitude dB and delay is in UI.'),[field('coupling',t('串扰耦合','Crosstalk coupling'),c.coupling,-80,-6,0.5,'dB'),field('skew',t('干扰时延','Aggressor delay'),c.skew,-2,2,0.01,'UI')])
+      t('在「噪声与抖动」中改变耦合与时延。峰值来自完整窗口，按幅度比换算 dB。','Change coupling and skew under Noise & jitter. Peaks use the full window. Coupling in dB refers to amplitude.'))
   }
   throw RangeError('Channel instrument')
 }
