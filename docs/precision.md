@@ -33,6 +33,16 @@
 
 与 10 位的事后比较只相差 157 位，BER 差约为 −2.92×10⁻⁷，逐项 95% 区间为 [−1.41×10⁻⁶, 8.23×10⁻⁷]。据此无法判定这两种配置在新通道上有稳定优劣。保留 14 位作为原始硬件基线。使用 `python validation/precision/comparison.py` 可从每帧数据独立重算[留出集比较](../validation/precision/comparison.json)。
 
+## 用同一批帧比较两种格式
+
+[打开 12 位和 14 位的配对图](https://7w0nder5.github.io/019-lanescope/#pairs)。在图下选择 A 和 B，第一张图按错误位数 A − B 作图。总差为 −1,355,408 位。两种格式都没有系数限幅的那一栏只有 +116 位，图上保留精确值，避免小差异被同一纵轴上的大数遮住。横线表示组内没有帧。点击「逐通道胜负」可核对合并两份载荷后的方向。
+
+[![按系数限幅分组的配对误码差](media/pairs-zh-1440.png)](https://7w0nder5.github.io/019-lanescope/#pairs)
+
+[生成程序](../tools/pairs.mjs)从原始压缩表读取留出集，在构建时计算 36 个有序组合，含 6 个自对照。每帧按 A 和 B 是否出现过系数限幅进入四组之一。表内各组的误码率差用该组帧数乘 4,096 作分母。总体区间按 128 层分别估计同一通道两帧总差的方差，再等权合并。区间是逐项的，浏览多组结果后不能把其中最好的一个当成另一次独立检验。
+
+`node --test tests/pairs.test.mjs` 会核对交换次序、空组、自对照、逐帧总数和原 Python 计算。还可以[直接比较 12 与 10](https://7w0nder5.github.io/019-lanescope/#pairs?formatA=12&formatB=10)，观察总差和区间是否支持同一个判断。
+
 ## 重建
 
 完整实验需要 Python 3.11+、NumPy、SciPy、g++、Yosys 及与其版本配套的 CXXRTL 运行时头文件。先按[独立重建](validation.md)编译 `receiver.dll` 或 `receiver.so`。使用空的 `out/precision` 构建目录。给 `build.py` 的第一个位置参数是含 `cxxrtl/cxxrtl.h` 的目录。以下命令以已设置 `CXXRTL_RUNTIME` 的类 Unix 终端为例。Windows 改用本机目录和 `.dll`。YoWASP 可追加 `--yosys yowasp-yosys`。

@@ -226,6 +226,20 @@ function traces(g,plot,geo) {
         if (!finite(s.y[j])) continue
         const yy=y(s.y[j]),base=plot.logY?bottom:y(0)
         g.fillRect(x(s.x[j])+offset,Math.min(yy,base),Math.max(1,barWidth-1),Math.abs(base-yy))
+        // A small nonzero difference can be less than one device pixel.
+        // Annotate it without changing the scale or inflating a bar.
+        if (plot.valueLabels&&bars.length===1) {
+          const large=Math.abs(base-yy)>28
+          const sign=yy>base?1:-1
+          const center=large?yy-sign*13:base+(base<top+22?14:-14)
+          g.save()
+          g.font='bold '+(geo.compact?10:12)+'px '+mono
+          g.textAlign='center'
+          g.textBaseline='middle'
+          g.fillStyle=large?ink:'#e3f5fc'
+          g.fillText(plot.valueLabels[j],x(s.x[j]),clamp(center,top+9,bottom-9),large?barWidth-3:(r-l)/s.x.length-3)
+          g.restore()
+        }
       }
       continue
     }

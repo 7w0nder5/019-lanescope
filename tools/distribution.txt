@@ -25,6 +25,7 @@ docs/media/interleave-zh-1440.png
 docs/media/markov-zh-1440.png
 docs/media/markov-zh-390.png
 docs/media/measured-zh-1440.png
+docs/media/pairs-zh-1440.png
 docs/media/phase-zh-1440.png
 docs/media/precision-zh-1440.png
 docs/media/pulse-zh-1440.png
@@ -138,8 +139,10 @@ tests/instruments.test.mjs
 tests/jitter.test.mjs
 tests/math.test.mjs
 tests/mixed.test.mjs
+tests/pairs.test.mjs
 tests/physical.test.mjs
 tests/receiver.test.mjs
+tests/routes.test.mjs
 tests/strata.test.mjs
 tests/tie.test.mjs
 tests/trellis.test.mjs
@@ -151,6 +154,7 @@ tools/examples.mjs
 tools/inventory.mjs
 tools/lab.mjs
 tools/package.py
+tools/pairs.mjs
 tools/records.mjs
 tools/scale.py
 validation/audit.json
@@ -241,8 +245,10 @@ web/eyes.mjs
 web/frontend.mjs
 web/icons.mjs
 web/index.html
+web/pairs.mjs
 web/plot.mjs
 web/precision.mjs
+web/routes.mjs
 web/shell.mjs
 web/statistics.mjs
 web/style.css

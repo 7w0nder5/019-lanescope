@@ -4,6 +4,7 @@ import { BITS,CHANNELS,CELLS,PATHS,draw,trial } from '../validation/paired/exper
 import { contrast } from './contrast.mjs'
 import { tiedPaths } from './tie.mjs'
 import { precision } from './precision.mjs'
+import { pairPage } from './pairs.mjs'
 
 function pairedPage(t,r) {
   const m=metric,paths=r.paths
@@ -59,6 +60,7 @@ export function validation(ctx) {
   if (id==='study') return pairedPage(t,e.paired)
   if (id==='tie') return tiedPaths(t,e.exact,ctx.options)
   if (id==='precision') return precision(t,e.precision,ctx.options)
+  if (id==='pairs') return pairPage(t,e.pairs,ctx.options)
   if (id==='contrast') return contrast(t,e.paired,ctx.options)
   if (id==='replay') {
     const {channel=27,replica=0}=ctx.options

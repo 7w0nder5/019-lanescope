@@ -1,6 +1,6 @@
 # LaneScope · PAM4 serial link lab
 
-**[Open the lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · [Offline release](https://github.com/7w0nder5/019-lanescope/releases/tag/v1.0.0) · [Checks](https://github.com/7w0nder5/019-lanescope/actions) · [中文](README.md)
+**[Open the lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · [v1.0.0 ZIP](https://github.com/7w0nder5/019-lanescope/releases/tag/v1.0.0) · [Checks](https://github.com/7w0nder5/019-lanescope/actions) · [中文](README.md)
 
 The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC output gives **1,405 errors**. A feedforward equalizer brings that count to **33**. Adding decision feedback leaves **11**.
 
@@ -12,7 +12,9 @@ Open [Symbol trace](https://7w0nder5.github.io/019-lanescope/?lang=en#trace) to 
 
 ## Run your own experiment
 
-Extract the offline ZIP and open `LaneScope.html`. Use the language button in the top bar. The [hosted lab](https://7w0nder5.github.io/019-lanescope/?lang=en) has the same 56 instruments and 47 presets. Everything runs locally, including network file import. A package manager and a server are unnecessary for browser use.
+The [hosted lab](https://7w0nder5.github.io/019-lanescope/?lang=en) and the current [source archive](https://github.com/7w0nder5/019-lanescope/archive/refs/heads/main.zip) include **57 bilingual instruments and 47 presets**. Extract the source and open `docs/index.html` for the current offline lab. The original v1.0.0 ZIP contains 56 instruments. Both run locally without a server.
+
+Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experiment selector in Controls to switch presets. Links can restore [short-jumper receivers](https://7w0nder5.github.io/019-lanescope/?lang=en#jump/compare) and [channel 50895, first payload](https://7w0nder5.github.io/019-lanescope/?lang=en#replay?channel=50895&replica=0). Export manual edits as a project and keep imported networks separately. Reports exported from Validation contain the record and its selections. They omit active board settings and the names of imported files.
 
 - Click the experiment name in Controls to load a preset. Press `/` to search for an instrument. On mobile, tap Tune to open Controls.
 - Click a chart to pin a cursor, use arrow keys to move it and Esc to release it. Hold Shift for larger steps.
@@ -42,7 +44,7 @@ The [feedback trade-off](https://7w0nder5.github.io/019-lanescope/?lang=en#contr
 
 [![Paired receiver results by channel loss](docs/media/study-en-1440.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#study)
 
-**How much precision can a 16-bit tap afford?** Six elaborations of the same RTL ran for a combined 4,252,397,856 simulated cycles. Twelve fractional bits gave the fewest errors on the selection set. On held-out channels it saved 1,355,408 bit errors against the default 14, concentrated in frames where the 14-bit fraction clipped at least one tap. The gap against ten fractional bits was only 157 errors and its interval includes zero. [Explore tap precision](https://7w0nder5.github.io/019-lanescope/?lang=en#precision) · [Cycle checks](docs/precision.md) · [Paired differences](validation/precision/comparison.json)
+**How much precision can a 16-bit tap afford?** Six elaborations of the same RTL ran for a combined 4,252,397,856 simulated cycles. Twelve fractional bits gave the fewest errors on the selection set. On held-out channels it saved 1,355,408 bit errors against the default 14, concentrated in frames where the 14-bit fraction clipped at least one tap. The gap against ten fractional bits was only 157 errors and its interval includes zero. [Compare 12 vs 14 by clipping](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs) · [Inspect 12 vs 10](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs?formatA=12&formatB=10) · [Explore tap precision](https://7w0nder5.github.io/019-lanescope/?lang=en#precision) · [Cycle checks](docs/precision.md) · [Paired differences](validation/precision/comparison.json)
 
 An independent Python, SciPy and C++ replay regenerated all 262,144 frames from channel IDs. Only one of 4,194,304 fields differed. On channel 50895, payload 0, two Viterbi paths give 1,064 and 1,062 bit errors. Exact integer metrics prove both minimize the same cost. [Break the tie](https://7w0nder5.github.io/019-lanescope/?lang=en#tie) by perturbing one observation. [Raw comparison](validation/population/summary.json) · [Proof](validation/population/exact.py)
 

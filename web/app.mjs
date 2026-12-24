@@ -7,6 +7,7 @@ import { renderPlot,probePlot,COLORS } from './plot.mjs'
 import { icon } from './icons.mjs'
 import { fmt,probability } from './charts.mjs'
 import { clamp } from '../src/math.mjs'
+import { readRoute,publicRecipe,viewHash } from './routes.mjs'
 
 const workerScript=/*WORKER*/''
 const workerUrl=URL.createObjectURL(new Blob([workerScript],{type:'text/javascript'}))
@@ -19,6 +20,7 @@ const dialog=$('#dialog')
 let seq=0,result=null,geo=null,toastTimer,loading=false,pin=false,probeX=0,probeY=0
 let acceptedSource=null,sourcePending=false
 const current=()=>viewInfo(s.id)
+const isValidation=()=>current().group===6
 const plot=()=>result?.model.plots[s.plot]
 const sourceName=()=>s.source?.name??s.study?.label??preset(s.recipe)[s.lang]
 function notify(message) {
@@ -31,6 +33,31 @@ function modal(title,content) {
   dialog.innerHTML=`<div class="dialog-header"><h2>${escape(title)}</h2>${button('dismiss','close','','',t('关闭','Close'))}</div><div class="dialog-content">${content}</div>`
   if (!dialog.open) dialog.showModal()
   $('#search')?.focus()
+  if ($('#search')) filterPicker()
+}
+
+function chooseResult(step) {
+  const items=$$('.picker-list button:not([hidden])')
+  const old=$('.picker-list .chosen')
+  let index=items.indexOf(old)
+  old?.classList.remove('chosen')
+  if (!items.length) {
+    $('#matches').textContent=t('无匹配项','No matches')
+    return
+  }
+  index=step===0?0:(index+items.length+step)%items.length
+  const row=items[index]
+  row.classList.add('chosen')
+  row.scrollIntoView({block:'nearest'})
+  $('#matches').textContent=(index+1)+' / '+items.length+' · '+row.querySelector('span').textContent
+}
+function filterPicker() {
+  const query=$('#search').value.trim().toLowerCase().split(/\s+/)
+  for(const item of $$('[data-find]')) {
+    const text=item.dataset.find.toLowerCase()
+    item.hidden=!query.every(q=>text.includes(q))
+  }
+  chooseResult(0)
 }
 
 function dismiss() {
@@ -44,6 +71,12 @@ function refreshMenu() {
   $('#heading').innerHTML=heading(s,t)
   $('#intro').textContent=s.lang==='zh'?current().helpZh:current().helpEn
   $('[data-do="compare"] span').textContent=s.baseline?t('清除对照','Clear snapshot'):t('保存对照','Snapshot')
+  $('[data-do="compare"]').hidden=isValidation()
+  const controlsButton=$('[data-do="controls"]')
+  const controlsName=isValidation()?t('记录','Records'):t('调参','Tune')
+  controlsButton.querySelector('span').textContent=controlsName
+  controlsButton.title=controlsName
+  controlsButton.setAttribute('aria-label',controlsName)
   document.title=current()[s.lang]+' · LaneScope'
 }
 function refreshShell() {
@@ -74,28 +107,50 @@ function refreshShell() {
     }
   }
 }
-function navigate(id,update=true) {
+function syncAddress(push=false) {
+  const hash=viewHash(s)
+  const recipe=publicRecipe(s)
+  if (hash===location.hash&&history.state?.recipe===recipe) return
+  if (push&&hash!==location.hash) history.pushState({recipe},'',hash)
+  else history.replaceState({recipe},'',hash)
+}
+function navigate(id,update=true,options={}) {
   const v=VIEWS.find(x=>x.id===id)??VIEWS[0]
   s.id=v.id
   s.group=v.group
   s.controls=v.controls
-  s.options={}
+  s.options=options
   s.plot=0
   dismiss()
-  if (update&&location.hash!=='#'+s.id) history.pushState(null,'','#'+s.id)
+  syncAddress(update)
   refreshMenu()
   $('#controls').scrollTop=0
   window.scrollTo(0,0)
   run()
 }
-function loadPreset(key) {
+function loadPreset(key,route=null) {
   const p=preset(key)
   s.recipe=p.id
   s.study=null
   s.source=null
   s.config={...p.config}
   s.modified=false
-  navigate(p.view)
+  navigate(route?.id??p.view,!route,route?.options)
+}
+function openAddress() {
+  const route=readRoute(location.hash)
+  if (!route) {
+    const invalid=Boolean(location.hash)
+    if (result) syncAddress()
+    else navigate('eye',false)
+    if (invalid) notify(t('链接中的实验或参数无效，未载入。','Invalid experiment link. Selection was not loaded.'))
+    return
+  }
+  // Returning to a named example can restore its recipe. A bare view change
+  // always keeps local files and manual edits in the active project.
+  const recipe=route.recipe??(publicRecipe(s)?history.state?.recipe:null)
+  if (recipe&&PRESETS.some(x=>x.id===recipe)&&recipe!==publicRecipe(s)) return loadPreset(recipe,route)
+  navigate(route.id,false,route.options)
 }
 function status(isBusy) {
   loading=isBusy
@@ -116,6 +171,7 @@ function errorOut(message) {
   document.body.classList.remove('expanded')
 }
 function run() {
+  syncAddress()
   if (s.options.symbol!==undefined) s.options.symbol=Math.min(s.options.symbol,s.config.count-1)
   const request={id:s.id,lang:s.lang,config:s.config,options:s.options}
   if (s.source!==acceptedSource || sourcePending) {
@@ -168,8 +224,8 @@ worker.onmessage=event=>{
 worker.onerror=event=>{errorOut(event.message);document.documentElement.dataset.ready='error'}
 function compare() {
   const box=$('#baseline')
-  box.hidden=!s.baseline
-  if (!s.baseline||!result) return
+  box.hidden=!s.baseline||isValidation()
+  if (box.hidden||!result) return
   const a=s.baseline,b=result.summary
   const delta=b.dfe.ber-a.dfe.ber
   const message=`${t('物理链路对照','Physical link snapshot')}　A ${probability(a.dfe.ber)} → B ${probability(b.dfe.ber)}　Δ BER ${delta>0?'+':''}${fmt(delta,5)}`
@@ -264,6 +320,15 @@ async function loadFile(input) {
 
 function exportsDialog() {
   const item=(key,text)=>button(key,'save',text,'download')
+  if (isValidation()) {
+    modal(t('导出验证记录','Export validation record'),`<p>${t('仅导出本页的验证结果。实时链路和本地文件需切回实时实验后单独导出。','Only this validation view is included. Return to a live instrument to export the active link.')}</p>
+      ${item('report',t('验证报告','Validation report')+' · HTML')}
+      ${item('results',t('数据与条件','Data and settings')+' · JSON')}
+      ${item('image',t('当前图表','Current chart')+' · PNG')}
+      ${item('csv',t('图表数值','Plot samples')+' · CSV')}
+      ${item('table',t('验证明细','Record details')+' · CSV')}`)
+    return
+  }
   modal(t('导出当前实验','Export experiment'),`<p>${t('项目文件保存链路设置。请单独保管导入的原始网络数据。','Projects contain link settings. Keep any imported network file separately.')}</p>
     ${item('config',t('项目参数','Project settings')+' · JSON')}
     ${item('image',t('当前图表','Current chart')+' · PNG')}
@@ -278,15 +343,24 @@ function exportsDialog() {
 }
 function exportResult(key) {
   if (!result||loading) return
-  const name='LaneScope-'+s.id+'-'+s.config.seed
+  const record=isValidation()
+  if (record&&!['report','results','image','csv','table'].includes(key)) return
+  const name='LaneScope-'+s.id+'-'+(record?'record':s.config.seed)
   const data=result.model
   if (['wire','capture','sweep','taps'].includes(key)) worker.postMessage({seq,request:{download:key}})
   if (key==='image') $('canvas').toBlob(b=>{if(b)save(b,name+'.png')})
   if (key==='config') save(projectJson(s.config),name+'.json','application/json')
   if (key==='csv') save(chartCsv(plot()),name+'.csv','text/csv;charset=utf-8')
   if (key==='table'&&data.detail) save(csv([data.detail.header,...data.detail.rows]),name+'-table.csv','text/csv;charset=utf-8')
-  if (key==='report') save(report(current(),data,plot(),$('canvas').toDataURL(),{...result.summary,options:s.options},sourceName(),s.lang),name+'.html','text/html;charset=utf-8')
-  if (key==='results') save(JSON.stringify(result.summary,null,2),name+'-results.json','application/json')
+  if (key==='report') {
+    const conditions=record?result.summary:{...result.summary,options:s.options}
+    const source=record?t('验证记录','Validation record'):sourceName()
+    save(report(current(),data,plot(),$('canvas').toDataURL(),conditions,source,s.lang),name+'.html','text/html;charset=utf-8')
+  }
+  if (key==='results') {
+    const values=record?{...result.summary,detail:data.detail}:result.summary
+    save(JSON.stringify(values,null,2),name+'-results.json','application/json')
+  }
   dismiss()
 }
 function help() {
@@ -295,7 +369,8 @@ function help() {
     <li>${t('拖动滑块或直接输入数字。松开或按回车后自动重算。','Drag a slider or enter a value. Release it or press Enter to recalculate.')}</li>
     <li>${t('点一下图表锁定光标，再点一下释放。键盘方向键可以移动光标。','Click to pin or release the cursor. Arrow keys move it when focused.')}</li>
     <li>${t('保存对照后再改变参数，可比较两次物理链路的 DFE 误码率。','Save a snapshot and change settings to compare physical-link DFE error rates.')}</li>
-    <li>${t('按 / 搜索仪器，按 Esc 关闭弹窗或退出放大。','Press / to find an instrument. Esc dismisses a dialog or enlarged plot.')}</li>
+    <li>${t('按 / 搜索仪器，用 ↑ ↓ 选择，按回车打开。Esc 关闭弹窗或退出放大。','Press / to search. Use ↑ ↓ to select and Enter to open. Esc dismisses a dialog or enlarged plot.')}</li>
+    <li>${t('网址可复现内置实验、量程配对或指定的回放通道。手动改动请导出项目，另存实测网络文件。','Links restore built-in experiments, format pairs or a replay channel. Export edited settings as a project and keep network files separately.')}</li>
     </ol><p>${t('仿真结果用于电子工程学习与复现。实测回放使用公开的散射参数与模拟载荷，无法替代实物验收。','For engineering study and reproducible simulation. Replays combine measured S-parameters with simulated payloads. Hardware sign-off requires bench measurements.')}</p>`)
 }
 function expand() {
@@ -318,6 +393,12 @@ function action(name) {
     case 'dismiss':dismiss();break
     case 'lang':
       s.lang=s.lang==='zh'?'en':'zh'
+      if (location.protocol!=='file:') {
+        const url=new URL(location.href)
+        if (s.lang==='en') url.searchParams.set('lang','en')
+        else url.searchParams.delete('lang')
+        history.replaceState(history.state,'',url.href)
+      }
       document.body.classList.remove('expanded')
       refreshShell()
       run()
@@ -372,6 +453,7 @@ document.addEventListener('click',e=>{
   const target=e.target.closest('button,a[data-view]')
   if (!target) return
   const d=target.dataset
+  if (target.tagName==='A'&&(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)) return
   if (d.view!==undefined) {e.preventDefault();navigate(d.view)}
   else if (d.preset!==undefined) loadPreset(d.preset)
   else if (d.group!==undefined) {
@@ -387,10 +469,7 @@ document.addEventListener('click',e=>{
 })
 document.addEventListener('input',e=>{
   const input=e.target
-  if (input.id==='search') {
-    const q=input.value.trim().toLocaleLowerCase()
-    for (const item of $$('[data-find]')) item.hidden=!item.dataset.find.toLocaleLowerCase().includes(q)
-  }
+  if (input.id==='search') filterPicker()
   if (input.type==='range') {
     input.style.setProperty('--progress',ratio(input.valueAsNumber,Number(input.min),Number(input.max)))
     input.closest('.setting').querySelector('input[type="number"]').value=input.value
@@ -427,6 +506,7 @@ document.addEventListener('change',e=>{
   }
 })
 document.addEventListener('keydown',e=>{
+  if (e.isComposing||e.defaultPrevented) return
   if (e.key==='Escape') {
     dismiss()
     if (document.body.classList.contains('expanded')) expand()
@@ -434,18 +514,24 @@ document.addEventListener('keydown',e=>{
     $('.probe').hidden=true
   } else if (e.key==='Enter'&&e.target.type==='number') {
     e.target.blur()
-  } else if (e.key==='Enter'&&e.target.id==='search') {
-    $('.picker-list button:not([hidden])')?.click()
+  } else if (e.target.id==='search'&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {
+    if (e.key==='ArrowDown'||e.key==='ArrowUp') {
+      e.preventDefault()
+      chooseResult(e.key==='ArrowDown'?1:-1)
+    } else if (e.key==='Enter') {
+      e.preventDefault()
+      $('.picker-list .chosen:not([hidden])')?.click()
+    }
   } else if (e.key==='/'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!dialog.open&&!e.target.matches('input, select, textarea')) {
     e.preventDefault()
     action('search')
   }
 })
-window.addEventListener('hashchange',()=>navigate(location.hash.slice(1),false))
+window.addEventListener('hashchange',openAddress)
 dialog.addEventListener('click',e=>{
   if (e.target!==dialog) return
   const b=dialog.getBoundingClientRect()
   if (e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom) dismiss()
 })
 refreshShell()
-navigate(location.hash.slice(1)||'eye',false)
+openAddress()

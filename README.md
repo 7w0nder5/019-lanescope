@@ -1,6 +1,6 @@
 # LaneScope · PAM4 高速串行链路实验台
 
-**[打开实验台 ↗](https://7w0nder5.github.io/019-lanescope/)**　[离线包](https://github.com/7w0nder5/019-lanescope/releases/tag/v1.0.0)　[七组实验](docs/manual.md)　[结果与复算](docs/results.md)　[English](README.en.md)
+**[打开实验台 ↗](https://7w0nder5.github.io/019-lanescope/)**　[v1.0.0 离线包](https://github.com/7w0nder5/019-lanescope/releases/tag/v1.0.0)　[七组实验](docs/manual.md)　[结果与复算](docs/results.md)　[English](README.en.md)
 
 同一段 370 mm 仿真背板，同一帧 8,192 位。直接判决错了 **1,405** 位，加入前馈均衡后剩 **33** 位，再加判决反馈后剩 **11** 位。
 
@@ -12,7 +12,9 @@
 
 ## 自己试一次
 
-点右侧实验名称切换预设。按 `/` 搜索仪器，点图锁定光标。保存对照后再改变参数，可比较同一帧上的两次结果。手机点「调参」打开参数栏。**56 个双语页面、47 组实验**可在浏览器本地运行，下载离线包后解压并打开 `LaneScope.html` 即可。
+[网页版](https://7w0nder5.github.io/019-lanescope/)和 `main` 的 `docs/index.html` 有 **57 个双语页面、47 组预设**。离线使用新版时，解压[当前源码](https://github.com/7w0nder5/019-lanescope/archive/refs/heads/main.zip)并打开 `docs/index.html`。v1.0.0 压缩包保留发布时的 56 个页面。
+
+点右侧实验名选择预设，手机先点「调参」。按 `/` 输入中英文名称或编号，按 ↑ ↓ 选择，回车打开。点图锁定光标，保存对照后再调参。可以直接分享[短距跳线的接收机对比](https://7w0nder5.github.io/019-lanescope/#jump/compare)或[通道 50895 的第一份载荷](https://7w0nder5.github.io/019-lanescope/#replay?channel=50895&replica=0)。手调参数请导出项目文件，外部网络文件单独保存。
 
 | 想查清的问题 | 从这里操作 | 核对依据 |
 | --- | --- | --- |
@@ -24,6 +26,7 @@
 | 一段连续错误要分到几个码字 | [链路纠错](https://7w0nder5.github.io/019-lanescope/#coding) · [交织](https://7w0nder5.github.io/019-lanescope/#interleave) | [RS(544,514) 和边界](docs/fec.md) |
 | 实测文件能否直接进入仿真 | [实测回放](https://7w0nder5.github.io/019-lanescope/#field) · [夹具去嵌](https://7w0nder5.github.io/019-lanescope/#fixture) | [原始数据与端口表](docs/measurements.md) |
 | 定点实现改变了哪些判决 | [定点误差](https://7w0nder5.github.io/019-lanescope/#arithmetic) · [软硬件联调](https://7w0nder5.github.io/019-lanescope/#cosim) | [SystemVerilog](rtl/lanescope_pam4_equalizer.sv) · [验证范围](docs/hardware.md) |
+| 误码差集中在哪些帧 | [12 位与 14 位](https://7w0nder5.github.io/019-lanescope/#pairs) · [换成 10 位](https://7w0nder5.github.io/019-lanescope/#pairs?formatA=12&formatB=10) | [逐帧原始计数](validation/precision/precision.csv.gz) |
 | 定点系数该留几位小数 | [六种量程](https://7w0nder5.github.io/019-lanescope/#precision) | [逐周期对照与留出检验](docs/precision.md) |
 
 ## 研究结果

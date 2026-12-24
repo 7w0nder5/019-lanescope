@@ -61,6 +61,7 @@ const entries=[
   ['formal','硬件验证','RTL verification',-1,'查看逐周期比对、复位、反压、形式验证和综合记录。','Inspect cycle comparisons, resets, stalls, formal checks and synthesis.'],
   ['cosim','软硬件联调','Link to RTL',-1,'让合成通道与实测回放的 ADC 样本穿过同一个 RTL 核，逐符号核对定点计算。','Feed the same RTL core with simulated and measured-channel ADC streams and check every payload decision.'],
   ['precision','系数量程','Tap precision',-1,'固定系数总位宽，比较六种 RTL 小数位配置。先在半数通道上选型，再用另一半检验。','Keep tap width fixed. Select a fractional format on half the channels and check it on the other half.'],
+  ['pairs','量程配对','Format pairs',-1,'从六种 RTL 格式中选两种。两者接收相同的帧，错误位差集中在哪一组？','Pick two RTL formats. Where do their error counts diverge on identical frames?'],
   ['audit','复现实验','Reproduction',-1,'检查独立求解器的观测范围、最大差异与复现入口。','Review the scope, maximum differences and reproduction commands of independent checks.']
 ]
 const chapters=[

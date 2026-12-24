@@ -4,6 +4,7 @@ import { PRESETS,preset } from '../src/presets.mjs'
 import { CONTROLS } from '../src/settings.mjs'
 import { escape } from './util.mjs'
 import { fmt } from './charts.mjs'
+import { viewHash } from './routes.mjs'
 
 export function button(action,symbol,text,cls='',title=text) {
   return `<button type="button" class="${cls}" data-do="${action}" aria-label="${escape(title)}" title="${escape(title)}">${symbol?icon(symbol):''}${text?'<span>'+escape(text)+'</span>':''}</button>`
@@ -83,7 +84,7 @@ export function navigation(s,t) {
     return `<div class="nav-group ${i===here.group?'current':''}">
       <button data-group="${i}" aria-expanded="${expanded}">${icon(g.icon,19)}<span>${g[s.lang]}</span>${icon(expanded?'down':'right',14)}</button>
       <div class="nav-list" ${expanded?'':'hidden'}>${g.items.map(v=>
-        `<a href="#${v.id}" data-view="${v.id}" ${here===v?'aria-current="page"':''}><span>${v[s.lang]}</span></a>`).join('')}</div>
+          `<a href="${escape(viewHash(s,v.id,{}))}" data-view="${v.id}" ${here===v?'aria-current="page"':''}><span>${v[s.lang]}</span></a>`).join('')}</div>
     </div>`
   }).join('')
 }
@@ -101,6 +102,22 @@ export function ratio(value,min,max) {
 
 export function controls(s,t) {
   const {lang,config}=s
+  if (viewInfo(s.id).group===6) {
+    const explanation=s.id==='replay'
+      ?t('在图下选择通道和载荷。点「应用设置」把选择送到实时接收机。','Select the channel and payload below the chart. Apply settings to send them to the receiver.')
+      :t('这里使用归档数据。导出的报告仅包含本页记录，实时链路的设置会保留。','This view uses archived data. Exports include only this record. Live settings are preserved.')
+    const links=['pairs','precision','contrast','tie','replay','field'].filter(id=>id!==s.id)
+    return `<div class="control-head"><h2>${icon('shield',18)}${t('验证记录','Validation')}</h2>
+      ${button('dismiss','close','','mobile',t('收起','Close'))}</div>
+      <div class="record-links">
+        <p class="hint">${explanation}</p>
+        <h3>${t('关联实验','Explore records')}</h3>
+        ${links.map(id=>`<button data-view="${id}">${viewInfo(id)[lang]}${icon('right',14)}</button>`).join('')}
+        <h3>${t('实时链路','Live link')}</h3>
+        <button data-view="eye">${t('返回接收眼图','Return to eye')}${icon('right',14)}</button>
+        ${button('presets','down',t('选择实验','Pick an experiment'),'outline')}
+      </div>`
+  }
   const groups=[t('快捷调节','Quick controls'),t('发送端','Transmitter'),t('通道几何','Board model'),t('噪声与抖动','Noise & jitter'),t('模拟前端','Analog & clock'),t('接收均衡','Equalizer'),t('专项参数','Special models')]
   const keys=s.controls===-1?['length','rate','noise','jitter','boost','phase','dfe']:
     Object.keys(CONTROLS).filter(key=>CONTROLS[key].group===s.controls)
@@ -109,9 +126,7 @@ export function controls(s,t) {
   const dropdown=groups.map((g,i)=>`<option value="${i-1}" ${i-1===s.controls?'selected':''}>${g}</option>`).join('')
   let annotation=''
   if (s.source) annotation=t('已接入本地网络，仿真走线参数仅用于板级对照。','Local network active. Board controls affect board references only.')
-  if (s.id==='replay') annotation=t('使用图下的通道编号选择实验。应用设置后可在这里调参。','Select a channel below the chart and apply it to tune the link here.')
-  else if (viewInfo(s.id).group===6) annotation=t('固定验证记录。调参后切回实时实验查看变化。','Archived results. Switch to a live instrument to inspect parameter changes.')
-  else if (viewInfo(s.id).group===5&&s.id!=='confidence')
+  if (viewInfo(s.id).group===5&&s.id!=='confidence')
     annotation=t('独立统计模型，使用本组参数。物理通道设置另存。','Separate statistical model. Physical link settings are preserved.')
   return `<div class="control-head"><h2>${icon('taps',18)}${t('实验参数','Controls')}</h2>
     ${button('reset','reset',t('重置','Reset'),'subtle')}
@@ -162,9 +177,13 @@ export function metricCards(metrics) {
 export function picker(s,t,experiments) {
   const items=experiments?PRESETS:VIEWS
   const placeholder=experiments?t('搜索实验名称','Search experiments'):t('搜索仪器或分析方法','Search an instrument or method')
-  return `<label class="search">${icon('search')}<input id="search" placeholder="${placeholder}" aria-label="${placeholder}"></label><div class="picker-list">${items.map((item,i)=>{
-    const view=experiments?viewInfo(item.view):item
+  return `<label class="search">${icon('search')}<input id="search" autocomplete="off" placeholder="${placeholder}" aria-label="${placeholder}"></label>
+  <div class="picker-hint"><span id="matches" role="status" aria-atomic="true"></span><span>↑ ↓　Enter　Esc</span></div>
+  <div class="picker-list">${items.map((item,i)=>{
+    const number=String(i+1).padStart(2,'0')
     const info=experiments?fmt(item.config.rate,4)+' GBd · '+item.config.length+' mm':GROUPS[item.group][s.lang]
-    return `<button data-${experiments?'preset':'view'}="${item.id}" data-find="${escape([item.zh,item.en,item.id,info].join(' '))}"><small>${String(i+1).padStart(2,'0')}</small><span>${item[s.lang]}</span><em>${info}</em>${icon('right',14)}</button>`
+    const terms=[number,item.zh,item.en,item.id,info]
+    if (!experiments) terms.push(GROUPS[item.group].zh,GROUPS[item.group].en)
+    return `<button data-${experiments?'preset':'view'}="${item.id}" data-find="${escape(terms.join(' '))}"><small>${number}</small><span>${item[s.lang]}</span><em>${info}</em>${icon('right',14)}</button>`
   }).join('')}</div>`
 }

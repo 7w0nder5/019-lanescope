@@ -41,6 +41,12 @@ export function chartCsv(plot) {
   }
   const cols=plot.lines.flatMap(s=>[s.x,s.y])
   const rows=[plot.lines.flatMap(s=>[plot.xLabel,s.label])]
+  if (plot.ticks&&plot.lines.every(s=>s.bars)) {
+    // Keep the numeric coordinates too. A category is easy to lose if the
+    // CSV is separated from the chart or plotted in a different order.
+    rows[0].unshift(plot.xLabel+' / label')
+    cols.unshift(plot.ticks)
+  }
   const n=Math.max(...cols.map(x=>x.length))
   for (let i=0;i<n;i++) rows.push(cols.map(c=>c[i]))
   return csv(rows)
@@ -49,6 +55,9 @@ export function chartCsv(plot) {
 export function report(view,model,plot,picture,summary,sourceName,lang) {
   const title='LaneScope · '+view[lang]
   const t=(a,b)=>lang==='zh'?a:b
+  const foot=summary.kind==='validation'?
+    t('验证输出不含当前实时链路的设置或本地网络文件。','This record excludes active link settings and local network files.'):
+    t('教学仿真。导入测量需另行保存原始网络文件。','Educational simulation. Retain the original network file for imported data.')
   const items=model.metrics.map(m=>'<div>'+escape(m.name)+'<b>'+escape(m.value)+' '+escape(m.unit)+'</b></div>').join('')
   return '<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
     '<title>'+escape(title)+'</title><style>body{max-width:950px;margin:3vw auto;padding:0 1rem;color:#12313a;font:15px/1.65 system-ui}'+
@@ -57,5 +66,5 @@ export function report(view,model,plot,picture,summary,sourceName,lang) {
     '@media print{img,table,section{break-inside:avoid}article{overflow:visible}}</style><body><small>019 / PAM4 LINK LAB / v1.0.0</small><h1>'+escape(title)+
     '</h1><p>'+escape(sourceName)+' · '+escape(plot.title)+'</p><section>'+items+'</section><img alt="'+escape(plot.title)+'" src="'+picture+'"><p>'+
     escape(model.note)+'</p><article>'+renderTable(model.detail)+'</article><h2>'+t('运行条件','Run conditions')+'</h2><pre>'+
-    escape(JSON.stringify(summary,null,2))+'</pre><p>'+t('教学仿真。导入测量需另行保存原始网络文件。','Educational simulation. Retain the original network file for imported data.')+'</p></body></html>'
+    escape(JSON.stringify(summary,null,2))+'</pre><p>'+foot+'</p></body></html>'
 }

@@ -1,4 +1,5 @@
 import { readFileSync,existsSync } from 'node:fs'
+import { formatPairs } from './pairs.mjs'
 const file=name=>new URL('../'+name,import.meta.url)
 export function records(dev=false) {
   const paths={
@@ -16,5 +17,6 @@ export function records(dev=false) {
     }
     data[k]=JSON.parse(readFileSync(file(name),'utf8'))
   }
+  if (data.precision) data.pairs=formatPairs(data.precision)
   return data
 }

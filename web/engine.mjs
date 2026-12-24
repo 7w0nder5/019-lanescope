@@ -33,6 +33,13 @@ export function createEngine(records=evidence) {
       cache.clear()
     }
     const model=routes[view.group]({id,lang,t,link,options,evidence:records,memo})
+    // The validation chapter consumes archived records or an explicit replay
+    // selection. Its exported conditions never refer to the live board.
+    if (view.group===6) {
+      const selections=Object.fromEntries(model.options.map(item=>[item.key,item.value]))
+      return {model,summary:{kind:'validation',instrument:id,options:selections,
+        metrics:model.metrics,note:model.note,archive:model.archive,study:model.study},points:0}
+    }
     const raw=summary(link)
     return {model,summary:raw,points:network?.sweep.s.length??0}
   }

@@ -2,8 +2,8 @@
   "engine": "Microsoft Edge",
   "version": "159.0.4402.78",
   "offline": true,
-  "seconds": 25.82800000000134,
-  "sha256": "1524529f9aec110a7d14d8d31439941cbe73963a994a621464aab1b790ec57c2",
+  "seconds": 29.781000000002678,
+  "sha256": "f6cda1c5b487b2b3a6c45977d1629350d346345d3476a9c63cf47125853797f7",
   "runs": [
     {
       "language": "zh",
@@ -11,8 +11,8 @@
         1440,
         990
       ],
-      "views": 56,
-      "plots": 110,
+      "views": 57,
+      "plots": 114,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -451,6 +451,14 @@
         },
         {
           "id": "precision",
+          "plots": 4,
+          "dimensions": [
+            886.65625,
+            386.09375
+          ]
+        },
+        {
+          "id": "pairs",
           "plots": 4,
           "dimensions": [
             886.65625,
@@ -473,8 +481,8 @@
         390,
         844
       ],
-      "views": 56,
-      "plots": 110,
+      "views": 57,
+      "plots": 114,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -913,6 +921,14 @@
         },
         {
           "id": "precision",
+          "plots": 4,
+          "dimensions": [
+            366,
+            303.828125
+          ]
+        },
+        {
+          "id": "pairs",
           "plots": 4,
           "dimensions": [
             366,
@@ -935,8 +951,8 @@
         1440,
         990
       ],
-      "views": 56,
-      "plots": 110,
+      "views": 57,
+      "plots": 114,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -1375,6 +1391,14 @@
         },
         {
           "id": "precision",
+          "plots": 4,
+          "dimensions": [
+            886.65625,
+            386.09375
+          ]
+        },
+        {
+          "id": "pairs",
           "plots": 4,
           "dimensions": [
             886.65625,
@@ -1397,8 +1421,8 @@
         390,
         844
       ],
-      "views": 56,
-      "plots": 110,
+      "views": 57,
+      "plots": 114,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -1837,6 +1861,14 @@
         },
         {
           "id": "precision",
+          "plots": 4,
+          "dimensions": [
+            366,
+            303.828125
+          ]
+        },
+        {
+          "id": "pairs",
           "plots": 4,
           "dimensions": [
             366,
@@ -1854,6 +1886,6 @@
       ]
     }
   ],
-  "totalViews": 224,
-  "totalPlots": 440
+  "totalViews": 228,
+  "totalPlots": 456
 }

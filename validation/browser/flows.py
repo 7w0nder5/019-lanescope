@@ -134,6 +134,17 @@ def exercise(page, temp):
     page.keyboard.press('Escape')
     page.locator('body').click(position={'x':1,'y':1})
     page.keyboard.press('/')
+    search = page.locator('#search')
+    search.fill('zzzz-no-hits')
+    search.press('Enter')
+    assert search.is_visible() and page.locator('#matches').inner_text() == 'No matches'
+    search.fill('')
+    search.press('ArrowUp')
+    assert page.locator('.picker-list button').last.evaluate("el=>el.classList.contains('chosen')")
+    search.press('ArrowDown')
+    assert page.locator('.picker-list button').first.evaluate("el=>el.classList.contains('chosen')")
+    search.fill('留出 tuning')
+    assert page.locator('.picker-list .chosen').get_attribute('data-view') == 'optimize'
     page.locator('#search').fill('optimize')
     page.locator('#search').press('Enter')
     ensure(page, 'optimize')
@@ -155,6 +166,27 @@ def exercise(page, temp):
     action(page, 'open')
     upload(page, 's2p','board.s2p',exports['sweep'])
     assert length.is_disabled() and json.loads(download(page,'results'))['measured']
+    page.evaluate("()=>{location.hash='pairs'}")
+    ensure(page, 'pairs')
+    assert not page.locator('[data-do="compare"]').is_visible()
+    assert not page.locator('#controls [data-key]').count()
+    assert 'board.s2p' not in page.locator('#controls').inner_text()
+    record = json.loads(download(page, 'results'))
+    assert record['kind']=='validation' and record['instrument']=='pairs'
+    assert 'config' not in record and 'measured' not in record
+    assert record['options']=={'formatA':12,'formatB':14}
+    assert record['archive']['contrast']['difference']==-1355408
+    assert len(record['detail']['rows'])==4
+    report = download(page, 'report')
+    assert b'board.s2p' not in report and b'precision.csv.gz' in report
+    action(page,'save')
+    assert not page.locator('#dialog [data-do="wire"]').count()
+    page.keyboard.press('Escape')
+    page.locator('#controls [data-view="eye"]').click()
+    ensure(page, 'eye')
+    assert 'board.s2p' in page.locator('.preset strong').inner_text()
+    assert json.loads(download(page,'results'))['measured']
+    checkpoint('Validation exports exclude the active board and preserve the live workspace')
     action(page, 'open')
     upload(page, 's2p','corrupt.s2p',b'invalid')
     assert 'board.s2p' in page.locator('.preset strong').inner_text()
@@ -215,6 +247,17 @@ def exercise(page, temp):
         assert page.locator('#metrics strong').first.inner_text()==total
         assert page.locator('#details tbody tr').count()==6
     checkpoint('Select, pool and evaluate six RTL coefficient formats')
+    page.evaluate("()=>{location.hash='pairs'}")
+    ensure(page,'pairs')
+    difference = page.locator('#metrics strong').nth(1)
+    assert difference.inner_text() == '-1,355,408'
+    assert page.locator('#details tbody tr').count() == 4
+    for key,value,expected in [('formatB','12','0'),('formatA','14','1,355,408'),('formatA','10','157')]:
+        page.locator(f'[data-option="{key}"]').select_option(value)
+        ensure(page,'pairs')
+        assert difference.inner_text() == expected
+    assert page.url.endswith('#pairs?formatA=10&formatB=12')
+    checkpoint('Reverse RTL contrasts and compare matched clipping groups')
     page.evaluate("()=>{location.hash='replay'}")
     ensure(page,'replay')
     number = page.locator('[data-option=channel]')
@@ -272,7 +315,28 @@ def mobile(page):
     page.locator('#search').press('Enter')
     ensure(page,'compare')
     assert json.loads(download(page,'config'))['settings']['length']==65
+    assert page.url.endswith('#jump/compare')
+    page.reload()
+    ensure(page,'compare')
+    assert json.loads(download(page,'config'))['settings']['length']==65
     checkpoint('Mobile drawers, navigation, transmitter and preset search')
+
+
+def direct_links(page):
+    for fragment,view,selectors in [
+        ('pairs?formatA=10&formatB=12','pairs',{'formatA':'10','formatB':'12'}),
+        ('replay?channel=50895&replica=0','replay',{'channel':'50895','replica':'0'})]:
+        page.goto(entry+'?lang=en#'+fragment)
+        ensure(page,view)
+        page.reload()
+        ensure(page,view)
+        assert page.locator('html').get_attribute('lang')=='en'
+        for name,value in selectors.items():
+            assert page.locator(f'[data-option="{name}"]').input_value()==value
+    page.goto(entry+'#replay?channel=131072')
+    ensure(page,'eye')
+    assert page.url.endswith('#eye')
+    checkpoint('Open public experiment links, reload and reject an out-of-range channel')
 
 
 with sync_playwright() as pw, TemporaryDirectory() as folder:
@@ -281,6 +345,7 @@ with sync_playwright() as pw, TemporaryDirectory() as folder:
     browser = pw.chromium.launch(executable_path=str(EDGE),headless=True)
     page = browser_page(browser,1440)
     sizes = exercise(page, Path(folder))
+    direct_links(page)
     page.close()
     mobile(browser_page(browser,390))
     record = dict(engine='Microsoft Edge',version=browser.version,offline=True,

@@ -46,6 +46,19 @@ for(const v of VIEWS) test('Instrument '+v.id+' renders both languages and expor
     assert.doesNotMatch(JSON.stringify(r.metrics),/NaN|Infinity|undefined/)
   }
 })
+test('validation records export their effective settings independently of live snapshots',()=>{
+  for(const v of VIEWS.filter(view=>view.group===6)) {
+    const {model,summary}=engine.run({id:v.id,lang:'en',config:DEFAULTS})
+    assert.equal(summary.kind,'validation')
+    assert.equal(summary.instrument,v.id)
+    assert.ok(!('config' in summary)&&!('measured' in summary))
+    assert.deepEqual(summary.options,Object.fromEntries(model.options.map(o=>[o.key,o.value])))
+    if (v.id==='pairs') {
+      assert.equal(summary.archive.contrast.difference,-1355408)
+      assert.deepEqual(summary.options,{formatA:12,formatB:14})
+    }
+  }
+})
 test('group order and URL fragments form a one-to-one map',()=>{
   assert.equal(new Set(VIEWS.map(v=>v.id)).size,VIEWS.length)
   assert.deepEqual(GROUPS.flatMap(g=>g.items.map(v=>v.id)),VIEWS.map(v=>v.id))
