@@ -1,0 +1,34 @@
+{
+  "engine": "Microsoft Edge",
+  "version": "159.0.4402.78",
+  "offline": true,
+  "sha256": "1524529f9aec110a7d14d8d31439941cbe73963a994a621464aab1b790ec57c2",
+  "stages": [
+    "Ten download types and CLI parity",
+    "Snapshot, restore, invalid entry, slider, choices and reset",
+    "Language, cursor, focus, help, search, holdout apply and history",
+    "JSON and S2P import, rollback after parse error, disconnect",
+    "External S4P reproduction board",
+    "External S4P reproduction cable",
+    "Filter paired differences down to 16 individual strata",
+    "Break an exact Viterbi tie by changing one observation",
+    "Select, pool and evaluate six RTL coefficient formats",
+    "Restore the last channel and second payload of the paired study",
+    "Keep the selected symbol in range after shrinking the payload",
+    "All 47 experiments from the picker",
+    "Mobile drawers, navigation, transmitter and preset search"
+  ],
+  "exportedBytes": {
+    "config": 910,
+    "image": 480118,
+    "csv": 195031,
+    "table": 219,
+    "wire": 529531,
+    "capture": 12320,
+    "sweep": 197466,
+    "taps": 804,
+    "report": 644691,
+    "results": 1804
+  },
+  "errors": []
+}

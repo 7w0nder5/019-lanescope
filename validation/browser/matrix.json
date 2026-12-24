@@ -1,0 +1,10 @@
+{
+  "node": "v24.22.0",
+  "engine": "Node.js",
+  "experiments": 47,
+  "views": 56,
+  "pages": 2632,
+  "charts": 5170,
+  "entries": 15407099,
+  "csvSha256": "4cf67b0c991a9429161a8a9de9aa3b2322973084294f13ea19000b9e4b0b9cfc"
+}
