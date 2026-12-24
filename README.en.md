@@ -6,6 +6,10 @@ The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC
 
 [![ADC and equalized eyes for a 26.5625 GBd PAM4 frame](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 
+**[Reproduce the simulation](tests/feedback-crossover.test.mjs)** · `node --test tests/feedback-crossover.test.mjs`
+
+Replay the same 8,192 bits at six lengths. Feedback saves 22 errors over FFE at 370 mm but adds 95 at 600 mm. The oracle column uses known past decisions for diagnosis.
+
 **Would the link pass a BER threshold of 0.001?** Feeding the receiver the correct symbol history yields 7 errors, or 0.0008545. Feeding back its own decisions gives 11 errors, or 0.001343. The history alone flips the decision on this frame.
 
 Open [Symbol trace](https://7w0nder5.github.io/019-lanescope/?lang=en#trace) to inspect the first error, then [Burst errors](https://7w0nder5.github.io/019-lanescope/?lang=en#bursts) to compare the two histories. The threshold is an exercise. A finite frame leaves uncertainty about long-run error rates.

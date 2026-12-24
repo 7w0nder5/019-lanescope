@@ -6,6 +6,10 @@
 
 [![26.5625 GBd PAM4 眼图。左侧是 ADC 输出，右侧是同一帧经过 FFE 与 DFE 后的判决前电平](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
+**[复算仿真](tests/feedback-crossover.test.mjs)** · `node --test tests/feedback-crossover.test.mjs`
+
+保持 8,192 位载荷与速率不变，复算六条线长。370 mm 时反馈比单用 FFE 少错 22 位，600 mm 时却多错 95 位。末列用已知正确历史判决做诊断。
+
 **这条链路能过 0.001 的误码率门槛吗？** 如果反馈支路每次读到的都是正确历史，错误会降到 7 位，得到 0.0008545。换回接收机自己的判决，11 位对应 0.001343。仅仅改变反馈历史，这一帧的判断就翻转了。
 
 打开 [符号追踪](https://7w0nder5.github.io/019-lanescope/#trace) 查看第一次出错的位置，再打开 [突发传播](https://7w0nder5.github.io/019-lanescope/#bursts) 对照两条错误序列。这里的门槛用于教学。要推断长期表现，还要考虑有限样本与错误相关性。
