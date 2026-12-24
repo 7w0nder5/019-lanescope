@@ -131,6 +131,7 @@ tests/coding-link.test.mjs
 tests/diagnostic.test.mjs
 tests/exchange.test.mjs
 tests/fec.test.mjs
+tests/feedback-crossover.test.mjs
 tests/feedback.test.mjs
 tests/fixture.test.mjs
 tests/hardware.test.mjs
