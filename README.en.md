@@ -8,7 +8,7 @@ The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC
 
 **[iCEBreaker digital replay](fpga/README.md)** · One multiplier serves four FFE and two DFE taps. Check 2,048 symbols against the parallel RTL, then decode 1,024 payload results at TX before and after synthesis. The routed estimate is 21.63 MHz for a 12 MHz target. Bitstream built, physical board untested.
 
-**[Measured loss versus model](fpga/channels.json)** · Fit 1,000 lower-frequency samples and hold out 1,000 higher-frequency samples on each of 17 IEEE 802.3 paths. Adding a square-root term lowers median cable RMSE from 3.648 to 0.356 dB while peak absolute backplane error rises from 3.420 to 4.414 dB. Insertion loss is measured, receiver errors are simulated.
+**[Measured loss versus model](fpga/channels.json)** · Fit 1,000 lower-frequency samples and hold out 1,000 higher-frequency samples on each of 17 IEEE 802.3 paths. Adding a square-root term lowers median RMSE across 16 cable paths from 3.648 to 0.356 dB while peak absolute backplane error rises from 3.420 to 4.414 dB. Insertion loss is measured, receiver errors are simulated.
 
 **[Reproduce the simulation](tests/feedback-crossover.test.mjs)** · `node --test tests/feedback-crossover.test.mjs`
 
