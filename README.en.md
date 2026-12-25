@@ -6,7 +6,9 @@ The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC
 
 [![ADC and equalized eyes for a 26.5625 GBd PAM4 frame](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 
-**[iCEBreaker digital replay](fpga/README.md)** · One multiplier serves four FFE and two DFE taps. Check 2,048 symbols against the parallel RTL, then decode 1,024 payload results at TX before and after synthesis. The routed estimate is 21.63 MHz for a 12 MHz target. Bitstream built, physical board untested.
+**[Streaming equalizer](fpga/README.md)** · Overlapping two symbols on one multiplier cuts the initiation interval from ten to six clocks. The design costs 30 extra logic cells and still meets 12 MHz at an estimated 19.98 MHz. Checked 167,963 outputs per run, including stalls and resets. Bitstream built, board untested.
+
+**[Do taps transfer?](fpga/transfer.json)** Across 15 destination paths and four seeds, transferred taps gave 682 simulated bit errors and local training gave 648. Local training hurt 24 of 60 frames. Run `python -B fpga/stream.py` for the offline RTL regression.
 
 **[Measured loss versus model](fpga/channels.json)** · Fit 1,000 lower-frequency samples and hold out 1,000 higher-frequency samples on each of 17 IEEE 802.3 paths. Adding a square-root term lowers median RMSE across 16 cable paths from 3.648 to 0.356 dB while peak absolute backplane error rises from 3.420 to 4.414 dB. Insertion loss is measured, receiver errors are simulated.
 

@@ -102,10 +102,15 @@ fpga/board_tb.sv
 fpga/channels.json
 fpga/channels.py
 fpga/experiment.sv
+fpga/folded_equalizer.sv
 fpga/generate.mjs
 fpga/icebreaker.pcf
 fpga/implementation.json
+fpga/stream.py
+fpga/stream_tb.sv
 fpga/test_bench.py
+fpga/transfer.json
+fpga/transfer.mjs
 package.json
 rtl/lanescope_pam4_equalizer.sv
 rtl/lanescope_pam4_equalizer_formal.sv

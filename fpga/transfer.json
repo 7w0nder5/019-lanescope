@@ -1,0 +1,385 @@
+{
+  "source": "P1TX1_P2RX1.s4p",
+  "seeds": [
+    19019,
+    19020,
+    19021,
+    19022
+  ],
+  "settings": {
+    "board": {
+      "rate": 20,
+      "rise": 30,
+      "noise": 2,
+      "boost": 9,
+      "ffe": 11,
+      "dfe": 6
+    },
+    "cable": {
+      "rate": 53.125,
+      "rise": 11,
+      "noise": 4,
+      "boost": 9,
+      "ffe": 11,
+      "dfe": 6
+    }
+  },
+  "summary": {
+    "paths": 15,
+    "pairedPayloadBits": 491520,
+    "transferredErrors": 682,
+    "localErrors": 648,
+    "localBetter": 28,
+    "same": 8,
+    "localWorse": 24
+  },
+  "rows": [
+    {
+      "file": "TEC_Whisper27in_THRU_G14G15.s4p",
+      "local": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transferred": [],
+      "floating": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "file": "P1TX1_P2RX1.s4p",
+      "local": [
+        9,
+        10,
+        18,
+        10
+      ],
+      "transferred": [],
+      "floating": [
+        9,
+        10,
+        19,
+        10
+      ]
+    },
+    {
+      "file": "P1TX2_P2RX2.s4p",
+      "local": [
+        8,
+        6,
+        19,
+        9
+      ],
+      "transferred": [
+        7,
+        3,
+        17,
+        10
+      ],
+      "floating": [
+        8,
+        6,
+        19,
+        9
+      ]
+    },
+    {
+      "file": "P1TX3_P2RX3.s4p",
+      "local": [
+        9,
+        7,
+        12,
+        10
+      ],
+      "transferred": [
+        8,
+        4,
+        20,
+        7
+      ],
+      "floating": [
+        9,
+        7,
+        12,
+        10
+      ]
+    },
+    {
+      "file": "P1TX4_P2RX4.s4p",
+      "local": [
+        9,
+        6,
+        12,
+        7
+      ],
+      "transferred": [
+        9,
+        9,
+        16,
+        8
+      ],
+      "floating": [
+        9,
+        6,
+        12,
+        7
+      ]
+    },
+    {
+      "file": "P1TX5_P2RX5.s4p",
+      "local": [
+        6,
+        5,
+        13,
+        7
+      ],
+      "transferred": [
+        10,
+        5,
+        14,
+        8
+      ],
+      "floating": [
+        6,
+        5,
+        13,
+        7
+      ]
+    },
+    {
+      "file": "P1TX6_P2RX6.s4p",
+      "local": [
+        4,
+        10,
+        11,
+        7
+      ],
+      "transferred": [
+        8,
+        14,
+        14,
+        8
+      ],
+      "floating": [
+        5,
+        10,
+        11,
+        7
+      ]
+    },
+    {
+      "file": "P1TX7_P2RX7.s4p",
+      "local": [
+        11,
+        17,
+        12,
+        9
+      ],
+      "transferred": [
+        14,
+        11,
+        16,
+        6
+      ],
+      "floating": [
+        11,
+        17,
+        12,
+        9
+      ]
+    },
+    {
+      "file": "P1TX8_P2RX8.s4p",
+      "local": [
+        16,
+        7,
+        13,
+        12
+      ],
+      "transferred": [
+        14,
+        5,
+        12,
+        8
+      ],
+      "floating": [
+        17,
+        7,
+        13,
+        12
+      ]
+    },
+    {
+      "file": "P2TX1_P1RX1.s4p",
+      "local": [
+        17,
+        9,
+        18,
+        13
+      ],
+      "transferred": [
+        17,
+        10,
+        17,
+        11
+      ],
+      "floating": [
+        17,
+        9,
+        18,
+        13
+      ]
+    },
+    {
+      "file": "P2TX2_P1RX2.s4p",
+      "local": [
+        17,
+        13,
+        24,
+        16
+      ],
+      "transferred": [
+        14,
+        16,
+        27,
+        20
+      ],
+      "floating": [
+        17,
+        13,
+        24,
+        19
+      ]
+    },
+    {
+      "file": "P2TX3_P1RX3.s4p",
+      "local": [
+        22,
+        11,
+        26,
+        8
+      ],
+      "transferred": [
+        16,
+        11,
+        23,
+        8
+      ],
+      "floating": [
+        23,
+        11,
+        26,
+        8
+      ]
+    },
+    {
+      "file": "P2TX4_P1RX4.s4p",
+      "local": [
+        13,
+        6,
+        20,
+        8
+      ],
+      "transferred": [
+        18,
+        9,
+        15,
+        8
+      ],
+      "floating": [
+        13,
+        6,
+        20,
+        8
+      ]
+    },
+    {
+      "file": "P2TX5_P1RX5.s4p",
+      "local": [
+        5,
+        5,
+        5,
+        7
+      ],
+      "transferred": [
+        9,
+        5,
+        7,
+        6
+      ],
+      "floating": [
+        5,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "file": "P2TX6_P1RX6.s4p",
+      "local": [
+        9,
+        9,
+        15,
+        15
+      ],
+      "transferred": [
+        13,
+        14,
+        23,
+        12
+      ],
+      "floating": [
+        9,
+        9,
+        15,
+        15
+      ]
+    },
+    {
+      "file": "P2TX7_P1RX7.s4p",
+      "local": [
+        7,
+        5,
+        13,
+        8
+      ],
+      "transferred": [
+        5,
+        8,
+        9,
+        8
+      ],
+      "floating": [
+        6,
+        5,
+        13,
+        8
+      ]
+    },
+    {
+      "file": "P2TX8_P1RX8.s4p",
+      "local": [
+        6,
+        4,
+        13,
+        7
+      ],
+      "transferred": [
+        10,
+        12,
+        10,
+        6
+      ],
+      "floating": [
+        6,
+        4,
+        13,
+        8
+      ]
+    }
+  ]
+}

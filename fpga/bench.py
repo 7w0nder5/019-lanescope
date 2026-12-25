@@ -35,7 +35,7 @@ def compare(expected, observed):
 
 def prepare(folder, archives):
     folder.mkdir(parents=True, exist_ok=False)
-    for name in ("board.sv", "board_tb.sv", "experiment.sv", "icebreaker.pcf"):
+    for name in ("board.sv", "board_tb.sv", "folded_equalizer.sv", "experiment.sv", "icebreaker.pcf"):
         shutil.copyfile(HERE / name, folder / name)
     shutil.copyfile(HERE.parent / "rtl" / CORE, folder / CORE)
     from channels import original
@@ -54,7 +54,7 @@ def simulate(folder, gates=False):
             share = subprocess.check_output(["yosys-config", "--datdir"], text=True).strip()
         files = ["-DNO_ICE40_DEFAULT_ASSIGNMENTS", Path(share) / "ice40/cells_sim.v", "netlist.v"]
     else:
-        files = ["-DCHECK_PARALLEL", CORE, "experiment.sv", "board.sv"]
+        files = ["-DCHECK_PARALLEL", CORE, "folded_equalizer.sv", "experiment.sv", "board.sv"]
     subprocess.run(["iverilog", "-g2012", "-s", "board_tb", "-o", "test.vvp",
                     *files, folder / "board_tb.sv"], cwd=work, check=True)
     subprocess.run(["vvp", "test.vvp"], cwd=work, check=True)
@@ -67,7 +67,7 @@ def simulate(folder, gates=False):
 
 def synthesize(folder):
     (folder / "gates").mkdir(exist_ok=True)
-    script = (f"read_verilog -sv {CORE} experiment.sv board.sv; "
+    script = (f"read_verilog -sv {CORE} folded_equalizer.sv experiment.sv board.sv; "
               "synth_ice40 -top board -json design.json; "
               "write_verilog -noattr gates/netlist.v")
     subprocess.run(["yosys", "-ql", "build.log", "-p", script], cwd=folder, check=True)

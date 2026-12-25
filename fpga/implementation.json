@@ -9,11 +9,11 @@
     "nextpnr": "YoWASP nextpnr-ice40 0.11.1.0.post826",
     "icepack": "YoWASP icepack"
   },
-  "estimatedClockMHz": 21.628635,
+  "estimatedClockMHz": 19.976828,
   "utilization": {
     "ICESTORM_LC": {
       "available": 5280,
-      "used": 1505
+      "used": 1535
     },
     "ICESTORM_RAM": {
       "available": 30,
@@ -35,16 +35,20 @@
   "rtlUartMismatches": 0,
   "netlistUartMismatches": 0,
   "bitstreamBytes": 104090,
-  "bitstreamSha256": "088864cda8194ed9b2b27c63eee39ee2ca4d1a99b55e49b0f633e17b08deb830",
+  "bitstreamSha256": "a27682c2c3f34f0a5c9abecd85436f9368ba89ada1f90c89ba8e94e4fab8095a",
   "sources": {
-    "fpga/bench.py": "8aa43465bd857bb4b8563b7dd34ae7b7807a2dbb7844d3a82ea9a7617c579a38",
+    "fpga/bench.py": "6fb4ebec61e9d721788d2648bd2dfe426624bf5ab6d0bb854ce141dcc427ce7a",
     "fpga/board.sv": "60f85f9eca934cfe948f050eca76364985c044e17a10ff54b216e5ae9649b69f",
     "fpga/board_tb.sv": "4c6aa037e3e95b348c5c1e7394c764af06e30ae43cb25df1f32745a91866716a",
     "fpga/channels.py": "36e85d7ad55eff339588cfeaabe2f4b0f7c271b4471ddd8a39ea289251cae15d",
-    "fpga/experiment.sv": "5765dc7650cbd1d31f8eb91bf0becd6e0fb2b5ca428bb8ae6b493eb7e04c5a00",
+    "fpga/experiment.sv": "ed385375218a00a0cf13840e7b83e295b279fcc74d71a220a9a5c7ad585e6de3",
+    "fpga/folded_equalizer.sv": "4b2c5553a322abbd382b076bf059f3a0eb359f930bfa14cfdc1eb032a25c6ce9",
     "fpga/generate.mjs": "ec331a4bfcc428dd8b2252035470551acb3a5302daaf561a27fc4b984b745fe4",
     "fpga/icebreaker.pcf": "2af5a3505b56623c767eacc7db8c33317f40cbfca47e592a55863ae5d9659a94",
+    "fpga/stream.py": "0dd5c62e1d5da32a05d71d97445a58477ff25f352d67903ad9a23c5b8568190c",
+    "fpga/stream_tb.sv": "aec76594fbcbd8a66ec40107806746016c2b79c7c107746f9997a0c4f7a2bdc4",
     "fpga/test_bench.py": "7374356d18c4d9337fdeb3a24ae1e08c61a3a662292fdb3546cba1a34950c6a1",
+    "fpga/transfer.mjs": "2276125963df24e1e102b4670516f7f0198e5fef6bf1ce708dc6f4985e5ee36f",
     "rtl/lanescope_pam4_equalizer.sv": "aaa737ed2075fa2aaf62dabe6ff6f0045c062d7d7debffb41be9d40f4178e5dd"
   }
 }

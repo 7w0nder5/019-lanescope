@@ -4,17 +4,39 @@
 
 从 IEEE 802.3 公开 TE 背板四端口测量生成模拟 ADC 样本。先输入 1,024 个训练符号，再发送前 1,024 个载荷符号的结果。每条 32 位，位 22 为饱和标记，位 21–20 为误码数，位 19–18 为 Gray 判决，位 17–0 为带符号 Q8 均衡值。
 
-原并行结构的逻辑映射仅达到 7.51 MHz。试用 DSP 时出现额外的常量时钟域和 101.14 ns 跨域路径，因此未采用该结果。最终单时钟版本每个符号占 10 拍，复用乘法器完成四个前馈和两个反馈抽头。RTL 仿真对全部 2,048 个训练及载荷符号逐个核对原并行核。12 MHz 下运算阶段每秒处理 120 万个符号，串口分批读取另计。通道模型的 20 GBd 不代表板卡速率。
+## 如何在一个乘法器上重叠两个符号
 
-| 目标频率 | 布线后静态估计 | 逻辑单元 | 4 Kbit RAM | 串口记录 |
-| --- | --- | --- | --- | --- |
-| 12 MHz | 21.63 MHz | 1505 / 5280 | 17 / 30 | 1024 |
+[流式核心](folded_equalizer.sv)从回放 ROM 独立出来。输入在 `in_valid && in_ready` 时锁存 Q8 样本、参考 Gray 码和六个 Q14 系数，输出在 `out_valid && out_ready` 时提交。复位清空历史和在途事务。下游暂停时保留输出，同时冻结乘积、累加器和两个在途符号。没有输入的槽位不更新历史。
 
-**Offline implementation. No physical board was programmed or measured.** Frequency is a static timing estimate for the selected part and seed. RTL and synthesized functional simulations do not include routed delays.
+| 推进边沿 | 当前符号 | 上一符号 |
+| --- | --- | --- |
+| 0、1 | 选第 1、2 个 FFE 操作数 | 累加器减去两个反馈项 |
+| 2 | 首个乘积装入累加器 | 舍入到 Q8，半步向远离零的方向取整 |
+| 3 | 读取最老样本后更新历史 | 提交判决，更新反馈历史 |
+| 4、5 | 依次选两个已提交判决 | — |
 
-The TE backplane S4P supplies the channel response for a simulated ADC. After 1,024 training symbols the first 1,024 payload results are sent. Bit 22 flags saturation, bits 21–20 count errors, bits 19–18 hold Gray decisions and bits 17–0 hold the signed equalized value with eight fractional bits.
+输入握手后第 9 个推进边沿提交输出。两次启动最短间隔为 6 拍。先提交判决，再用它计算下一符号的反馈项，避免读取旧历史。该结构保留一个乘法器。在同一时钟、器件与种子下比较[上一版](https://github.com/7w0nder5/019-lanescope/tree/ffd1df820fa6361d67fdcf5b840979afd271c898/fpga)。
 
-The original parallel logic missed timing at 7.51 MHz. A DSP mapping produced an additional clock domain and a 101.14 ns crossing. The final single-clock design shares one multiplier across four forward and two feedback taps. The testbench also checks the original parallel RTL on all 2,048 symbols. Ten clocks per symbol give 1.2 Msymbol/s during acquisition at 12 MHz, excluding serial drain. The 20 GBd channel rate belongs to the simulation.
+| 结构 | 布线估计 | LC / 5,280 | 4 Kbit RAM | 12 MHz 连续运算 |
+| --- | ---: | ---: | ---: | ---: |
+| 串行 10 拍 | 21.63 MHz | 1,505 | 17 | 1.2 Msymbol/s |
+| 重叠 6 拍 | 19.98 MHz | 1,535 | 17 | 2.0 Msymbol/s |
+
+每帧仍传 4,104 字节。1 Mbaud、8N1 下仅传输就至少需要 41.04 ms，串口仍决定整帧回读速度。20 GBd 属于通道仿真，不能用来描述这块板卡。
+
+**Stream protocol.** One multiplier starts a symbol every six advancing edges under continuous load. Latency is nine advancing edges. Capture the sample, reference and coefficients on the input handshake. An output stall freezes the datapath, and synchronous reset discards both pending symbols. The decision commits before the next symbol selects its feedback operands. At 12 MHz the compute rate rises from 1.2 to 2.0 Msymbol/s at a cost of 30 extra logic cells and lower clock margin. UART alone takes at least 41.04 ms per frame. No physical board measurements were taken.
+
+## 换一条路径，抽头要重训吗 / Tap transfer
+
+用 [IEEE 802.3 数据及端口映射](../docs/measurements.md)和[归档 SHA-256](../validation/measurements/results.json)重建通道。用 4 个固定种子分别在 P1TX1_P2RX1 训练一份系数，同种子下把这份系数移到另外 15 条直通路径。每次与目标路径重新训练的版本对照，两者共用同一组模拟 ADC 输入，使用 4 FFE、2 DFE、Q14 系数。通道设置中的 11/6 属于仿真工作台，硬件模型固定为 4/2。每帧先送 1,024 个训练符号，延迟 1 个符号的 QR 拟合用其中 1,023 行，随后只统计 4,096 个载荷符号。
+
+[60 对结果](transfer.json)每种策略各 491,520 位。迁移系数错 682 位，逐路径训练错 648 位。重训在 28 帧改善、8 帧持平、24 帧变差。同一线缆的路径共享环境，同一随机种子的输入也相关，不能把 60 帧视作 60 次独立硬件实验。
+
+Run `python -B fpga/stream.py` for integer boundary tests, or add `--archives archives` for the full comparison (Python 3.11+, Node 22/24, Icarus Verilog 12/13). On Ubuntu install Icarus with `sudo apt-get install iverilog`. Reuse the two original ZIPs described below. No raw S4P files are redistributed.
+
+Four seeds × 15 destination paths give 60 paired payloads. Fitting 4 FFE and 2 DFE coefficients locally saved 34 simulated bit errors in aggregate, with mixed outcomes across frames. The source path and the TE board are excluded from this score. Measured S-parameters drive a simulated receiver.
+
+The RTL suite replays the first seed only. It checks 17 local and 15 transferred streams of 5,120 symbols each, plus 4,123 directed and random transactions. Each run checks 167,963 outputs, with and without randomized backpressure. A separate reset sequence flushes 18 in-flight transactions. The scoreboard checks output contents, latency, ordering and stalls. The board wrapper compares 2,048 symbols with the parallel RTL, then checks the serialized payload in RTL and synthesized functional simulation without routing delays.
 
 ## 背板与线缆的测量对照 / Measured insertion loss
 
