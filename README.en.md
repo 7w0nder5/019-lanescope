@@ -6,6 +6,10 @@ The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC
 
 [![ADC and equalized eyes for a 26.5625 GBd PAM4 frame](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 
+**[iCEBreaker digital replay](fpga/README.md)** · One multiplier serves four FFE and two DFE taps. Check 2,048 symbols against the parallel RTL, then decode 1,024 payload results at TX before and after synthesis. The routed estimate is 21.63 MHz for a 12 MHz target. Bitstream built, physical board untested.
+
+**[Measured loss versus model](fpga/channels.json)** · Fit 1,000 lower-frequency samples and hold out 1,000 higher-frequency samples on each of 17 IEEE 802.3 paths. Adding a square-root term lowers median cable RMSE from 3.648 to 0.356 dB while peak absolute backplane error rises from 3.420 to 4.414 dB. Insertion loss is measured, receiver errors are simulated.
+
 **[Reproduce the simulation](tests/feedback-crossover.test.mjs)** · `node --test tests/feedback-crossover.test.mjs`
 
 Replay the same 8,192 bits at six lengths. Feedback saves 22 errors over FFE at 370 mm but adds 95 at 600 mm. The oracle column uses known past decisions for diagnosis.

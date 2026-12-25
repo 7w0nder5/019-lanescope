@@ -95,6 +95,17 @@ examples/target.json
 examples/threshold.json
 examples/tune.json
 examples/xtalk.json
+fpga/README.md
+fpga/bench.py
+fpga/board.sv
+fpga/board_tb.sv
+fpga/channels.json
+fpga/channels.py
+fpga/experiment.sv
+fpga/generate.mjs
+fpga/icebreaker.pcf
+fpga/implementation.json
+fpga/test_bench.py
 package.json
 rtl/lanescope_pam4_equalizer.sv
 rtl/lanescope_pam4_equalizer_formal.sv

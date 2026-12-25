@@ -1,0 +1,353 @@
+{
+  "trainGHz": [
+    0.01,
+    10
+  ],
+  "testGHz": [
+    10.01,
+    20
+  ],
+  "stepMHz": 10,
+  "paths": [
+    {
+      "file": "TEC_Whisper27in_THRU_G14G15.s4p",
+      "a": 1.992935924,
+      "b": 1.012956334,
+      "linearSlope": 1.769033418,
+      "linear": {
+        "rmseDb": 2.43899,
+        "biasDb": 2.352748,
+        "peakAbsDb": 3.41951,
+        "peakGHz": 17.52
+      },
+      "twoTerm": {
+        "rmseDb": 1.812844,
+        "biasDb": -1.308788,
+        "peakAbsDb": 4.413578,
+        "peakGHz": 18.99
+      },
+      "measured20GHzDb": 32.662609,
+      "predicted20GHzDb": 29.171807
+    },
+    {
+      "file": "P1TX1_P2RX1.s4p",
+      "a": 1.951495342,
+      "b": 0.252772019,
+      "linearSlope": 0.993127435,
+      "linear": {
+        "rmseDb": 3.487401,
+        "biasDb": 3.240672,
+        "peakAbsDb": 5.74922,
+        "peakGHz": 19.97
+      },
+      "twoTerm": {
+        "rmseDb": 0.426891,
+        "biasDb": -0.344726,
+        "peakAbsDb": 1.099848,
+        "peakGHz": 17.4
+      },
+      "measured20GHzDb": 14.161241,
+      "predicted20GHzDb": 13.782793
+    },
+    {
+      "file": "P1TX2_P2RX2.s4p",
+      "a": 2.042315291,
+      "b": 0.208032841,
+      "linearSlope": 0.982843396,
+      "linear": {
+        "rmseDb": 3.563147,
+        "biasDb": 3.368039,
+        "peakAbsDb": 5.314679,
+        "peakGHz": 19.71
+      },
+      "twoTerm": {
+        "rmseDb": 0.52172,
+        "biasDb": -0.384219,
+        "peakAbsDb": 1.493585,
+        "peakGHz": 19.93
+      },
+      "measured20GHzDb": 14.577152,
+      "predicted20GHzDb": 13.294168
+    },
+    {
+      "file": "P1TX3_P2RX3.s4p",
+      "a": 1.984626077,
+      "b": 0.237269507,
+      "linearSlope": 0.990194014,
+      "linear": {
+        "rmseDb": 3.851846,
+        "biasDb": 3.604918,
+        "peakAbsDb": 5.901069,
+        "peakGHz": 19.33
+      },
+      "twoTerm": {
+        "rmseDb": 0.203833,
+        "biasDb": -0.04135,
+        "peakAbsDb": 0.649613,
+        "peakGHz": 17.35
+      },
+      "measured20GHzDb": 14.141884,
+      "predicted20GHzDb": 13.620908
+    },
+    {
+      "file": "P1TX4_P2RX4.s4p",
+      "a": 2.012920939,
+      "b": 0.20726,
+      "linearSlope": 0.970918969,
+      "linear": {
+        "rmseDb": 3.574986,
+        "biasDb": 3.346923,
+        "peakAbsDb": 6.050125,
+        "peakGHz": 20.0
+      },
+      "twoTerm": {
+        "rmseDb": 0.461126,
+        "biasDb": -0.35133,
+        "peakAbsDb": 1.215278,
+        "peakGHz": 17.01
+      },
+      "measured20GHzDb": 13.368254,
+      "predicted20GHzDb": 13.147256
+    },
+    {
+      "file": "P1TX5_P2RX5.s4p",
+      "a": 1.953621933,
+      "b": 0.253251033,
+      "linearSlope": 0.994413233,
+      "linear": {
+        "rmseDb": 3.81206,
+        "biasDb": 3.574189,
+        "peakAbsDb": 5.844313,
+        "peakGHz": 19.98
+      },
+      "twoTerm": {
+        "rmseDb": 0.20543,
+        "biasDb": -0.015117,
+        "peakAbsDb": 0.768123,
+        "peakGHz": 19.77
+      },
+      "measured20GHzDb": 14.138236,
+      "predicted20GHzDb": 13.801884
+    },
+    {
+      "file": "P1TX6_P2RX6.s4p",
+      "a": 2.010224944,
+      "b": 0.222017474,
+      "linearSlope": 0.984653641,
+      "linear": {
+        "rmseDb": 3.702219,
+        "biasDb": 3.456818,
+        "peakAbsDb": 5.924053,
+        "peakGHz": 19.95
+      },
+      "twoTerm": {
+        "rmseDb": 0.341467,
+        "biasDb": -0.236482,
+        "peakAbsDb": 1.12391,
+        "peakGHz": 17.35
+      },
+      "measured20GHzDb": 13.860858,
+      "predicted20GHzDb": 13.430349
+    },
+    {
+      "file": "P1TX7_P2RX7.s4p",
+      "a": 1.959227951,
+      "b": 0.253460832,
+      "linearSlope": 0.996749834,
+      "linear": {
+        "rmseDb": 3.832917,
+        "biasDb": 3.573897,
+        "peakAbsDb": 5.96006,
+        "peakGHz": 19.97
+      },
+      "twoTerm": {
+        "rmseDb": 0.134395,
+        "biasDb": -0.025708,
+        "peakAbsDb": 0.393444,
+        "peakGHz": 17.25
+      },
+      "measured20GHzDb": 14.085181,
+      "predicted20GHzDb": 13.83115
+    },
+    {
+      "file": "P1TX8_P2RX8.s4p",
+      "a": 1.984945832,
+      "b": 0.239487072,
+      "linearSlope": 0.992532887,
+      "linear": {
+        "rmseDb": 3.567336,
+        "biasDb": 3.400375,
+        "peakAbsDb": 5.385477,
+        "peakGHz": 19.99
+      },
+      "twoTerm": {
+        "rmseDb": 0.471268,
+        "biasDb": -0.246481,
+        "peakAbsDb": 1.196094,
+        "peakGHz": 19.65
+      },
+      "measured20GHzDb": 14.493334,
+      "predicted20GHzDb": 13.666689
+    },
+    {
+      "file": "P2TX1_P1RX1.s4p",
+      "a": 1.982286978,
+      "b": 0.2453788,
+      "linearSlope": 0.997415902,
+      "linear": {
+        "rmseDb": 3.594419,
+        "biasDb": 3.369776,
+        "peakAbsDb": 5.655177,
+        "peakGHz": 19.92
+      },
+      "twoTerm": {
+        "rmseDb": 0.369787,
+        "biasDb": -0.272195,
+        "peakAbsDb": 1.037425,
+        "peakGHz": 16.14
+      },
+      "measured20GHzDb": 14.473217,
+      "predicted20GHzDb": 13.772633
+    },
+    {
+      "file": "P2TX2_P1RX2.s4p",
+      "a": 1.905650652,
+      "b": 0.30896307,
+      "linearSlope": 1.031925996,
+      "linear": {
+        "rmseDb": 4.145387,
+        "biasDb": 3.884143,
+        "peakAbsDb": 6.422247,
+        "peakGHz": 19.51
+      },
+      "twoTerm": {
+        "rmseDb": 0.442673,
+        "biasDb": 0.382973,
+        "peakAbsDb": 0.812634,
+        "peakGHz": 18.2
+      },
+      "measured20GHzDb": 14.484398,
+      "predicted20GHzDb": 14.70159
+    },
+    {
+      "file": "P2TX3_P1RX3.s4p",
+      "a": 1.950784574,
+      "b": 0.242846561,
+      "linearSlope": 0.982932328,
+      "linear": {
+        "rmseDb": 3.540192,
+        "biasDb": 3.298919,
+        "peakAbsDb": 5.621346,
+        "peakGHz": 19.34
+      },
+      "twoTerm": {
+        "rmseDb": 0.392203,
+        "biasDb": -0.285174,
+        "peakAbsDb": 1.075202,
+        "peakGHz": 17.2
+      },
+      "measured20GHzDb": 14.38503,
+      "predicted20GHzDb": 13.581105
+    },
+    {
+      "file": "P2TX4_P1RX4.s4p",
+      "a": 1.985308277,
+      "b": 0.248247709,
+      "linearSlope": 1.001431027,
+      "linear": {
+        "rmseDb": 3.903409,
+        "biasDb": 3.650399,
+        "peakAbsDb": 6.489156,
+        "peakGHz": 19.98
+      },
+      "twoTerm": {
+        "rmseDb": 0.234925,
+        "biasDb": 0.002878,
+        "peakAbsDb": 0.917754,
+        "peakGHz": 17.02
+      },
+      "measured20GHzDb": 13.554857,
+      "predicted20GHzDb": 13.843523
+    },
+    {
+      "file": "P2TX5_P1RX5.s4p",
+      "a": 1.924587127,
+      "b": 0.256925274,
+      "linearSlope": 0.987072292,
+      "linear": {
+        "rmseDb": 3.593869,
+        "biasDb": 3.370082,
+        "peakAbsDb": 5.700467,
+        "peakGHz": 19.97
+      },
+      "twoTerm": {
+        "rmseDb": 0.27029,
+        "biasDb": -0.165879,
+        "peakAbsDb": 0.697304,
+        "peakGHz": 17.22
+      },
+      "measured20GHzDb": 14.138404,
+      "predicted20GHzDb": 13.745521
+    },
+    {
+      "file": "P2TX6_P1RX6.s4p",
+      "a": 2.00005341,
+      "b": 0.218105765,
+      "linearSlope": 0.97688307,
+      "linear": {
+        "rmseDb": 3.56511,
+        "biasDb": 3.347998,
+        "peakAbsDb": 5.588561,
+        "peakGHz": 19.98
+      },
+      "twoTerm": {
+        "rmseDb": 0.429557,
+        "biasDb": -0.326614,
+        "peakAbsDb": 1.131335,
+        "peakGHz": 17.75
+      },
+      "measured20GHzDb": 14.082772,
+      "predicted20GHzDb": 13.306626
+    },
+    {
+      "file": "P2TX7_P1RX7.s4p",
+      "a": 1.969920131,
+      "b": 0.256892963,
+      "linearSlope": 1.00423835,
+      "linear": {
+        "rmseDb": 3.963419,
+        "biasDb": 3.70554,
+        "peakAbsDb": 6.206612,
+        "peakGHz": 20.0
+      },
+      "twoTerm": {
+        "rmseDb": 0.150352,
+        "biasDb": 0.08629,
+        "peakAbsDb": 0.37705,
+        "peakGHz": 14.71
+      },
+      "measured20GHzDb": 13.878155,
+      "predicted20GHzDb": 13.94761
+    },
+    {
+      "file": "P2TX8_P1RX8.s4p",
+      "a": 2.005495359,
+      "b": 0.235824393,
+      "linearSlope": 0.996666256,
+      "linear": {
+        "rmseDb": 3.776111,
+        "biasDb": 3.568462,
+        "peakAbsDb": 5.72453,
+        "peakGHz": 20.0
+      },
+      "twoTerm": {
+        "rmseDb": 0.311106,
+        "biasDb": -0.116148,
+        "peakAbsDb": 0.955376,
+        "peakGHz": 18.29
+      },
+      "measured20GHzDb": 14.208795,
+      "predicted20GHzDb": 13.685336
+    }
+  ]
+}

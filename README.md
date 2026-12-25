@@ -6,6 +6,10 @@
 
 [![26.5625 GBd PAM4 眼图。左侧是 ADC 输出，右侧是同一帧经过 FFE 与 DFE 后的判决前电平](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/#eye)
 
+**[iCEBreaker 数字回放](fpga/README.md)** · 单乘法器分时完成 4 个 FFE 和 2 个 DFE 抽头。与原并行 RTL 对照 2,048 个符号，另在综合前后从 TX 引脚解码 1,024 条载荷记录。12 MHz 约束下布线估计 21.63 MHz，位流已生成，尚未上板。
+
+**[实测插损与模型](fpga/channels.json)** · 从 IEEE 802.3 的 17 条直通路径各取 1,000 个低频点拟合，留出 1,000 个高频点。加入 √f 项后，16 条线缆的 RMSE 中位数从 3.648 降至 0.356 dB。背板最大绝对误差却从 3.420 升至 4.414 dB。插损来自公开测量，接收端误码来自仿真。
+
 **[复算仿真](tests/feedback-crossover.test.mjs)** · `node --test tests/feedback-crossover.test.mjs`
 
 保持 8,192 位载荷与速率不变，复算六条线长。370 mm 时反馈比单用 FFE 少错 22 位，600 mm 时却多错 95 位。末列用已知正确历史判决做诊断。
