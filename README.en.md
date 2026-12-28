@@ -38,6 +38,7 @@ Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experimen
 | [Timing](https://7w0nder5.github.io/019-lanescope/?lang=en#timing) | Add a frequency offset. Compare fixed and decision-directed clocks. |
 | [Tuning](https://7w0nder5.github.io/019-lanescope/?lang=en#optimize) | Fit 30 layouts on the first 70% of training. Select on the training tail, refit, then score the payload. |
 | [Sequence detection](https://7w0nder5.github.io/019-lanescope/?lang=en#sequence) | Compare Viterbi and bitwise BCJR on a 16-state target. Use the calibration plot to check the likelihood model. |
+| [LLR calibration](https://7w0nder5.github.io/019-lanescope/?lang=en#calibration) | Decode the prefix separately, freeze the selected scale and score the suffix. On the default backplane, scaling by 1.4142 lowers suffix GMI from 1.99076 to 1.99046 bit/UI. |
 | [Coded frame](https://7w0nder5.github.io/019-lanescope/?lang=en#coding) | Send eight RS(544,514) words through the physical model. Compare the 43,520 wire bits with the 41,120 recovered information bits. |
 | [Measured channels](https://7w0nder5.github.io/019-lanescope/?lang=en#field) | Inspect 17 through paths from two public measurement sets. Only the S-parameters come from measurements. |
 | [Link to RTL](https://7w0nder5.github.io/019-lanescope/?lang=en#cosim) | Compare fixed-point output and Gray decisions on 294,912 payload symbols, including 21,323 cycles of backpressure. |
@@ -70,7 +71,7 @@ node tools/lab.mjs run backplane --coded --tune --out first
 node tools/lab.mjs capture first/capture.lsc
 node tools/lab.mjs model 11949
 node tools/lab.mjs trial 27 0
-node --test
+npm test
 node tools/build.mjs
 node validation/audit.mjs
 node validation/paired/audit.mjs

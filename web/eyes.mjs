@@ -1,6 +1,6 @@
 import { fmt,probability,percent,integer,metric,table,curve,line,grid,field,screen,barPlot,sampleRows } from './charts.mjs'
 import { eyeDiagram,eyeTraces,maskHits,levelsOf,voltageSweep } from '../src/eye.mjs'
-import { sequenceReceivers } from '../src/trellis.mjs'
+import { receiveSequence } from '../src/sequence.mjs'
 import { range } from '../src/math.mjs'
 import { hardwareReplay } from '../src/equalizer.mjs'
 
@@ -20,7 +20,7 @@ function eyePlot(eye,key,t,bias,mask=null) {
 
 function receiverRows(ctx) {
   const {link:{config:c,data,clock,rx},memo,t}=ctx
-  const {ml,soft}=memo('sequence',()=>sequenceReceivers(c,data,clock))
+  const {ml,soft}=memo('sequence',()=>receiveSequence(c,data,clock))
   const {fixed}=memo('hardware',()=>hardwareReplay(c,data,clock))
   return [['ADC',rx.adc],['FFE',rx.linear],['FFE + DFE',rx.dfe],['Viterbi',ml],['BCJR',soft],
     ['Q8 · RTL',fixed],[t('正确历史','Oracle'),rx.genie]]

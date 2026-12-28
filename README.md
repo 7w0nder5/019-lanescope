@@ -33,6 +33,7 @@
 | 时钟环能跟上多快的变化 | [时钟恢复](https://7w0nder5.github.io/019-lanescope/#timing) · [抖动容限](https://7w0nder5.github.io/019-lanescope/#scan) | [采样环路](src/clock.mjs) |
 | 抽头越多，载荷结果越好吗 | [训练收敛](https://7w0nder5.github.io/019-lanescope/#convergence) · [留出调优](https://7w0nder5.github.io/019-lanescope/#optimize) | [结构选择](src/analysis.mjs) |
 | 逐位和整条路径的最佳决定是否一致 | [Viterbi 与 BCJR](https://7w0nder5.github.io/019-lanescope/#sequence) · [软信息](https://7w0nder5.github.io/019-lanescope/#posteriors) | [穷举短序列验证](tests/trellis.test.mjs) |
+| 前半帧的最佳倍率能改善后半帧吗 | [软信息校准](https://7w0nder5.github.io/019-lanescope/#calibration) · 默认算例从 1.99076 降到 1.99046 bit/UI | [分段验证与两位回溯](docs/methods.md) |
 | 一段连续错误要分到几个码字 | [链路纠错](https://7w0nder5.github.io/019-lanescope/#coding) · [交织](https://7w0nder5.github.io/019-lanescope/#interleave) | [RS(544,514) 和边界](docs/fec.md) |
 | 实测文件能否直接进入仿真 | [实测回放](https://7w0nder5.github.io/019-lanescope/#field) · [夹具去嵌](https://7w0nder5.github.io/019-lanescope/#fixture) | [原始数据与端口表](docs/measurements.md) |
 | 定点实现改变了哪些判决 | [定点误差](https://7w0nder5.github.io/019-lanescope/#arithmetic) · [软硬件联调](https://7w0nder5.github.io/019-lanescope/#cosim) | [SystemVerilog](rtl/lanescope_pam4_equalizer.sv) · [验证范围](docs/hardware.md) |
@@ -72,7 +73,7 @@ node tools/lab.mjs run backplane --coded --tune --out first
 node tools/lab.mjs capture first/capture.lsc
 node tools/lab.mjs model 11949
 node tools/lab.mjs trial 27 0
-node --test
+npm test
 node tools/build.mjs
 node validation/audit.mjs
 node validation/paired/audit.mjs

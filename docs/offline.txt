@@ -14,7 +14,7 @@ Node.js 22+ is needed only for command-line use, rebuilding and automated tests.
 
 node tools/lab.mjs run backplane
 node tools/lab.mjs trial 27 0
-node --test
+npm test
 
 MANIFEST.sha256 covers every file in this bundle except the manifest itself.
 The separate ZIP checksum is published alongside the archive.

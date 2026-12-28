@@ -53,6 +53,8 @@
 
 [序列检测](https://7w0nder5.github.io/019-lanescope/#sequence) 将目标记忆限制为两个符号。Viterbi 选择整条路径，BCJR 汇总逐位后验。用「软信息校准」的误差分箱检查置信度。换用三位 ADC 或较强码间干扰，观察残余白高斯假设失效时的偏离。
 
+在 [软信息校准](https://7w0nder5.github.io/019-lanescope/#calibration) 读出前段所选倍率，再比较后段两项 GMI。把种子从 19019 改成 19020，观察倍率相同而损失不同的情形。校准页导出的链路指标 JSON 和 CLI 的 `summary.json` 都把选定倍率与后段两项 GMI 放在 `calibration` 下，全帧 Brier 分数位于 `bcjr.brier`。
+
 ## 实验五　从错误位到纠错码字
 
 [链路纠错](https://7w0nder5.github.io/019-lanescope/#coding) 重新编码八个 RS 码字，经同一套物理前端与判决反馈处理后解码。比较纠错前的线上位错与解码后信息位错时要换分母。点不同码字查看综合式。

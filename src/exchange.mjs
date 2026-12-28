@@ -3,7 +3,7 @@ import { writeTouchstone } from './touchstone.mjs'
 import { grayCode } from './symbols.mjs'
 import { summary } from './link.mjs'
 import { hardwareReplay } from './equalizer.mjs'
-import { sequenceReceivers } from './trellis.mjs'
+import { receiveSequence,calibrationSplit } from './sequence.mjs'
 
 export const TRACE_HEADERS=Object.freeze([
   'symbol','tx','tx_gray','tx_ffe','phase_error_ui','correction_ui','rx_before_adc',
@@ -44,9 +44,12 @@ export function equalizerFile(link) {
 export function fullSummary(link) {
   const {config,data,clock}=link
   const hw=hardwareReplay(config,data,clock)
-  const {ml,soft}=sequenceReceivers(config,data,clock)
+  const result=receiveSequence(config,data,clock)
+  const {ml,soft}=result
+  const {split,fitEnd,guard,scale,baseline,calibrated}=calibrationSplit(result,link.rx.expected)
   const take=r=>({bitErrors:r.bitErrors,ber:r.ber,ser:r.ser,longest:r.longest})
   return {...summary(link),viterbi:take(ml),bcjr:{...take(soft),gmi:soft.gmi,brier:soft.brier},
+    calibration:{split,fitEnd,guard,scale,baseline,calibrated},
     hardware:{...take(hw.fixed),float:take(hw.floating),coefficientClips:hw.limited,saturations:hw.saturations}}
 }
 

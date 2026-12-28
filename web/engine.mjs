@@ -41,6 +41,12 @@ export function createEngine(records=evidence) {
         metrics:model.metrics,note:model.note,archive:model.archive,study:model.study},points:0}
     }
     const raw=summary(link)
+    if (id==='calibration') {
+      const {split,fitEnd,guard,scale,baseline,calibrated}=cache.get('calibration-split')
+      const {soft}=cache.get('sequence')
+      raw.calibration={split,fitEnd,guard,scale,baseline,calibrated}
+      raw.bcjr={gmi:soft.gmi,brier:soft.brier}
+    }
     return {model,summary:raw,points:network?.sweep.s.length??0}
   }
   return {run,link:()=>link}

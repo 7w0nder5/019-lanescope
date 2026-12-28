@@ -12,6 +12,18 @@ import { readProject } from '../src/settings.mjs'
 import { createEngine } from '../web/engine.mjs'
 
 const link=simulate()
+test('calibration export matches CLI split and cannot leak into another instrument',()=>{
+  const engine=createEngine()
+  for(const seed of [19019,19020]){
+    const config={...link.config,seed}
+    const req={id:'calibration',lang:'zh',config}
+    const result=engine.run(req).summary
+    const cli=fullSummary(simulate(config))
+    assert.deepEqual(result.calibration,cli.calibration)
+    assert.equal(result.bcjr.brier,cli.bcjr.brier)
+    assert.ok(!('calibration' in engine.run({...req,id:'sequence'}).summary))
+  }
+})
 const raw=adcCapture(link)
 const run=(...args)=>spawnSync(process.execPath,['tools/lab.mjs',...args],{encoding:'utf8'})
 function command(...args) {

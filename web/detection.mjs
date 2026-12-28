@@ -1,6 +1,6 @@
 import { fmt,probability,percent,integer,metric,table,curve,line,grid,field,screen,barPlot,sampleRows } from './charts.mjs'
 import { range,total } from '../src/math.mjs'
-import { sequenceReceivers } from '../src/trellis.mjs'
+import { receiveSequence,calibrationSplit } from '../src/sequence.mjs'
 import { errorTimeline } from '../src/analysis.mjs'
 import { transmitCoded,burstTest,overlayErrors } from '../src/coded.mjs'
 import { LEVELS } from '../src/feedback.mjs'
@@ -80,18 +80,20 @@ export function detection(ctx) {
         rows.slice(0,64).map(r=>[r.start,r.start+r.length-1,r.length,total(d.bits.slice(r.start*2,(r.start+r.length)*2))])),
       t('连续错判的符号归为一次突发，表中最多显示最长的 64 次。正确历史分支不受上一拍判错影响。','Consecutive wrong symbols form a run. The table shows up to 64 longest runs. Oracle feedback discards preceding decision errors.'))
   }
-  const r=memo('sequence',()=>sequenceReceivers(c,data,clock))
+  const r=memo('sequence',()=>receiveSequence(c,data,clock))
   const {ml,soft}=r
   if (id==='calibration') {
-    const best=r.gmi.indexOf(Math.max(...r.gmi))
+    const split=memo('calibration-split',()=>calibrationSplit(r,rx.expected))
     const bins=soft.bins.map((b,i)=>({...b,i})).filter(b=>b.n)
-    return screen([m(t('信息率','GMI'),fmt(soft.gmi),'bit/UI'),m('Brier',fmt(soft.brier,5)),m(t('峰值缩放','Peak scale'),fmt(r.scales[best])),m(t('峰值 GMI','Peak GMI'),fmt(r.gmi[best]),'bit/UI')],
+    return screen([m(t('前段选定倍率','Fit scale'),fmt(split.scale)),m(t('后段原始 GMI','Test GMI'),fmt(split.baseline,5),'bit/UI'),m(t('后段校准 GMI','Scaled test GMI'),fmt(split.calibrated,5),'bit/UI'),m(t('全帧 Brier','Frame Brier'),fmt(soft.brier,5))],
       [line(t('置信校准','Reliability'),'|LLR|',t('错误概率','Error probability'),[
         curve(t('预测','Expected'),bins.map(b=>b.i),bins.map(b=>b.predicted/b.n),{points:true}),
         curve(t('观测','Observed'),bins.map(b=>b.i),bins.map(b=>b.wrong/b.n),{points:true})],{logY:true,floor:1/(4*c.count)}),
-       line(t('信息率','Information'),t('缩放','Scale'),'bit/UI',[curve('GMI',r.scales,r.gmi)],{marker:1})],
+       line(t('信息率','Information'),t('缩放','Scale'),'bit/UI',[
+         curve(t('前段选倍率','Fit'),r.scales,split.fitGmi),curve(t('后段复核','Holdout'),r.scales,split.testGmi)],{marker:split.scale})],
       table(['|LLR|',t('样本','Samples'),bit,t('预测','Predicted'),t('观测','Observed')],bins.map(b=>[b.i===15?'15+':b.i,b.n,b.wrong,probability(b.predicted/b.n),probability(b.wrong/b.n)])),
-      t('按两位均匀输入计算经验 GMI。缩放峰值来自同一载荷，仅供诊断。图中极小概率截到半个计数。','Empirical GMI assumes uniform dibits. The scale peak is diagnostic and uses this same payload. Very small values are shown at half a count.'))
+      t(`前 ${split.fitEnd} 个符号单独解码并选定倍率，留出 ${split.guard} 个符号抵消前馈均衡器前视，再用后 ${c.count-split.split} 个符号复核。两段共享信道，经验 GMI 按均匀双比特输入解释。可靠性分箱使用全帧原始 LLR，极小概率截到半个计数。`,
+        `Fit on ${split.fitEnd} separately decoded symbols. Skip ${split.guard} for FFE lookahead. Test on ${c.count-split.split} symbols on the same channel. Empirical GMI assumes uniform dibits. Bins use raw full-frame LLRs with a half-count display floor.`))
   }
   const first=rx.dfe.bursts[0]?.start??Math.floor(c.count/2)
   const at=o.symbol??first

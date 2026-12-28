@@ -134,6 +134,7 @@ src/mixed.mjs
 src/physical.mjs
 src/presets.mjs
 src/reduction.mjs
+src/sequence.mjs
 src/settings.mjs
 src/strata.mjs
 src/symbols.mjs
