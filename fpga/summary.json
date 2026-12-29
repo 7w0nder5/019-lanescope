@@ -421,31 +421,62 @@
     "routes": [
       {
         "seed": 1,
-        "estimatedMHz": 25.22322654724121,
+        "estimatedMHz": 23.250947952270508,
         "logicCells": 1552,
         "ramBlocks": 9,
-        "bitstreamSha256": "7960081781d6fb05fada161e1c3ced6f3dfde7b0eaabef7734a995a992a16741"
+        "bitstreamSha256": "86034cdbe336cdb2e5f893b2baa2ff2443882b8e62b1136e46ee7c9bd1e507c1"
+      },
+      {
+        "seed": 2,
+        "estimatedMHz": 24.166263580322266,
+        "logicCells": 1552,
+        "ramBlocks": 9,
+        "bitstreamSha256": "e42f23a7a667532e99442aed9e8f2b8f77b869ac7e6e33adb768573d1b8388a4"
+      },
+      {
+        "seed": 3,
+        "estimatedMHz": 24.166263580322266,
+        "logicCells": 1552,
+        "ramBlocks": 9,
+        "bitstreamSha256": "ddee4bd48ace48720267e1aee99770e3026f5b1a49b0e25182d6c04affb9d419"
+      }
+    ]
+  },
+  "tracked_board": {
+    "bytes": 24,
+    "frameSha256": "108634d59a81ab59354fe8199821138e113f8d1f90f6eca2efbef83e5060ed8a",
+    "periodClocks": 12293,
+    "rtlFramesCompared": 4,
+    "netlistFramesCompared": 4,
+    "routes": [
+      {
+        "seed": 1,
+        "estimatedMHz": 23.081893920898438,
+        "logicCells": 1627,
+        "ramBlocks": 9,
+        "bitstreamSha256": "1d4e006bbefe008138f45c4ccf59ee57bd6c8ad2a8acc6d290bd87caf2ab3b0a"
       },
       {
         "seed": 2,
         "estimatedMHz": 25.013132095336914,
-        "logicCells": 1552,
+        "logicCells": 1627,
         "ramBlocks": 9,
-        "bitstreamSha256": "269377d2f02a26684139d90c1b491a2c191ce3e2c00d9d86826b021d84fe64a0"
+        "bitstreamSha256": "fd986b2ff9d936ed72011c956bdc2d9676bf7834d975019f3980e1883dae1d17"
       },
       {
         "seed": 3,
-        "estimatedMHz": 25.013132095336914,
-        "logicCells": 1552,
+        "estimatedMHz": 24.48759651184082,
+        "logicCells": 1627,
         "ramBlocks": 9,
-        "bitstreamSha256": "a79eda10b087c354cde4df5763685242ed8f930278280cc675f9ba27d8768cf3"
+        "bitstreamSha256": "d3ecf817288d9f60e574a5e8ee3c561c56eb11a30ac19b12eee0a40c9e25d744"
       }
     ]
   },
   "sources": {
-    "fpga/summary.py": "e9e75352d8f6cce9a803e447c257187843dbfc5c5147b33924a95231e8a899ba",
-    "fpga/summary_board.sv": "830511e90b66bf24bb0fe339b77ed42f6171838b5c93c2c476bdf5c13819dc0d",
-    "fpga/summary_tb.sv": "d558cbbe3fa03cadfc2ffdf4fd9d31384cceb59baa816633d6d3c703257417b7",
+    "fpga/summary.py": "ebbee049063c988fcb608e16b29d088cf9bd934064b3afe887c727f77aa3aa4e",
+    "fpga/transport.py": "b46837f538706e35bf5c21d406247f1e4b231d9db2f59181392295cf882826b9",
+    "fpga/summary_board.sv": "4015fdbd21f6b9e96e92a5076d1d5b09b97e3550993138c72b386805f3959a11",
+    "fpga/summary_tb.sv": "c335b4f7d13d189cb8dede6e907bb43b5f4c7ee914fb470c69feacb7836f2f6d",
     "fpga/board.sv": "60f85f9eca934cfe948f050eca76364985c044e17a10ff54b216e5ae9649b69f",
     "fpga/experiment.sv": "ed385375218a00a0cf13840e7b83e295b279fcc74d71a220a9a5c7ad585e6de3",
     "fpga/folded_equalizer.sv": "4b2c5553a322abbd382b076bf059f3a0eb359f930bfa14cfdc1eb032a25c6ce9",

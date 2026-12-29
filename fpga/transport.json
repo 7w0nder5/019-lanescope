@@ -1,0 +1,52 @@
+{
+  "source": "summary.json",
+  "streams": 32,
+  "sequences": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "editedSequence": 1,
+  "counts": {
+    "bitFlip": {
+      "trials": 6144,
+      "missingEdited": 6144,
+      "identicalEdited": 0,
+      "nextRecovered": 6144,
+      "alteredAccepted": 0,
+      "recoveryAtFourth": 0,
+      "counterexamples": []
+    },
+    "deletion": {
+      "trials": 768,
+      "missingEdited": 768,
+      "identicalEdited": 0,
+      "nextRecovered": 768,
+      "alteredAccepted": 0,
+      "recoveryAtFourth": 0,
+      "counterexamples": []
+    },
+    "insertion": {
+      "trials": 204800,
+      "missingEdited": 188352,
+      "identicalEdited": 16448,
+      "nextRecovered": 204800,
+      "alteredAccepted": 0,
+      "recoveryAtFourth": 0,
+      "counterexamples": [
+        {
+          "file": "P2TX2_P1RX2.s4p",
+          "fit": "transferred",
+          "original": "4c533221000100060006000000290017fe0dad947da7de23",
+          "edited": "4c533221000100060006000000290017e5fe0dad947da7de23"
+        }
+      ]
+    }
+  },
+  "sha256": {
+    "summary.json": "846ae9e2279ff2e6c99e9e4cfc42a81a6c804204c2413f04a98b611dabc663b8",
+    "transport.py": "b46837f538706e35bf5c21d406247f1e4b231d9db2f59181392295cf882826b9",
+    "faults.py": "a674f2f8c91f75a1063f89e13850f3a8365d3d6515b025373d2b601bbf585184"
+  }
+}

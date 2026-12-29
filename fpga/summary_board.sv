@@ -2,7 +2,10 @@
 // Summarize scored records as they retire. Transmit during the next training
 // window, while all fields below are still stable. No result capture RAM.
 `default_nettype none
-module summary_board(input wire CLK, output wire TX);
+module summary_board #(
+  parameter TRACKED = 0,
+  parameter [15:0] FIRST_SEQ = 0
+)(input wire CLK, output wire TX);
   reg run = 0;
   wire valid;
   wire [31:0] result;
@@ -61,14 +64,27 @@ module summary_board(input wire CLK, output wire TX);
 
   // 24 * 10 * 12 = 2880 clocks on the wire. The next scored result is
   // more than 6144 clocks away. Serialize the stable counters in place.
-  wire [191:0] packet = {"LS19s001",5'd0,symbol_errors,4'd0,bit_errors,
-                         5'd0,saturations,first_index,first_result,~crc};
+  wire [127:0] body = {5'd0,symbol_errors,4'd0,bit_errors,
+                       5'd0,saturations,first_index,first_result,~crc};
+  reg [15:0] serial = FIRST_SEQ;
+  reg [15:0] check;
+  wire [191:0] packet = TRACKED ? {"LS2!",serial,body,check} : {"LS19s001",body};
   reg [4:0] cursor;
   reg [3:0] tick, bit_index;
   reg sending = 0;
   reg tx_reg = 1;
   assign TX = tx_reg;
   wire [7:0] octet = packet[cursor*8 +: 8];
+  // Fold the current byte MSB-first into CRC-16/IBM-3740 during the
+  // first eight clocks of its start bit. The UART itself is LSB-first.
+  // Bytes 22 and 23 transmit the frozen check, so exclude both.
+  always @(posedge CLK) begin
+    if (finish) check <= 16'hffff;
+    else if (sending && cursor >= 2 && bit_index == 0 && tick < 8)
+      check <= (check << 1) ^ ((check[15] ^ octet[~tick[2:0]]) ? 16'h1021 : 16'd0);
+    if (sending && cursor == 0 && bit_index == 9 && tick == 11)
+      serial <= serial + 1'b1;
+  end
   always @(posedge CLK) begin
     if (finish) begin
       sending <= 1;
@@ -97,5 +113,9 @@ module summary_board(input wire CLK, output wire TX);
     if (valid && (left != 0 || sending))
       $fatal(1,"payload overlaps CRC or UART service");
 `endif
+endmodule
+
+module tracked_board #(parameter [15:0] FIRST_SEQ = 0)(input wire CLK, output wire TX);
+  summary_board #(.TRACKED(1),.FIRST_SEQ(FIRST_SEQ)) channel(.CLK(CLK),.TX(TX));
 endmodule
 `default_nettype wire

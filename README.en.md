@@ -8,7 +8,9 @@ The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC
 
 **[Streaming equalizer](fpga/README.md)** · Overlapping two symbols on one multiplier cuts the initiation interval from ten to six clocks. The design costs 30 extra logic cells and still meets 12 MHz at an estimated 19.98 MHz. Checked 167,963 outputs per run, including stalls and resets. Bitstream built, board untested.
 
-**[UART bottleneck](fpga/summary.md)** · A second top sends a 24-byte diagnostic frame during the next training window. At 12 MHz the simulated TX frame period drops from 42.235 ms to 1.024 ms with the same equalizer. It reports errors, saturation, the first fault and a CRC-32 of all payload records. Keep the 4,104-byte mode for per-symbol traces. Run `python -B fpga/summary.py` to replay synthetic cases.
+**[Can a checked packet carry a wrong decision?](https://7w0nder5.github.io/019-lanescope/telemetry.html?lang=en)** Insert E5 into the second packet. The first 24 bytes still pass the transport check, but Q8 and the Gray decision disagree. With a slicer cross-check, the decoder accepted no altered records and recovered the next complete packet in 211,712 single-edit trials on 32 simulated streams. [Counts](fpga/transport.json) · [Offline demo](docs/telemetry.html)
+
+**[UART bottleneck](fpga/summary.md)** · A 24-byte diagnostic frame fits inside the next training window. At 12 MHz the simulated TX frame period drops from 42.235 ms to 1.024 ms with the same equalizer. The tracked version adds a sequence number and a transport check within the 24 bytes, retaining error and saturation counts, the first fault and a CRC-32 of all payload records. Keep the 4,104-byte mode for per-symbol traces. Run `python -B fpga/summary.py` to replay synthetic cases.
 
 **[Do taps transfer?](fpga/transfer.json)** Across 15 destination paths and four seeds, transferred taps gave 682 simulated bit errors and local training gave 648. Local training hurt 24 of 60 frames. Run `python -B fpga/stream.py` for the offline RTL regression.
 

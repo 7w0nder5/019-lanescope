@@ -46,6 +46,7 @@ docs/offline.txt
 docs/overview.png
 docs/precision.md
 docs/results.md
+docs/telemetry.html
 docs/transfer.md
 docs/validation.md
 examples/aperture.json
@@ -103,6 +104,7 @@ fpga/board_tb.sv
 fpga/channels.json
 fpga/channels.py
 fpga/experiment.sv
+fpga/faults.py
 fpga/folded_equalizer.sv
 fpga/generate.mjs
 fpga/icebreaker.pcf
@@ -116,8 +118,11 @@ fpga/summary_board.sv
 fpga/summary_tb.sv
 fpga/test_bench.py
 fpga/test_summary.py
+fpga/test_transport.py
 fpga/transfer.json
 fpga/transfer.mjs
+fpga/transport.json
+fpga/transport.py
 package.json
 rtl/lanescope_pam4_equalizer.sv
 rtl/lanescope_pam4_equalizer_formal.sv
@@ -171,6 +176,7 @@ tests/receiver.test.mjs
 tests/routes.test.mjs
 tests/strata.test.mjs
 tests/tie.test.mjs
+tests/telemetry.test.mjs
 tests/transfer.test.mjs
 tests/trellis.test.mjs
 tools/build.mjs

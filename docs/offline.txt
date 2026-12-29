@@ -6,8 +6,10 @@ LaneScope 1.0.0  /  PAM4 高速串行链路实验台
 按 / 查找仪器。选择「验证记录」中的「量程配对」可比较两种 RTL 小数位配置。
 在「跨帧校准」输入 705 或 628，观察第一帧的置信度能否用在第二帧。
 中文手册在 docs/manual.md，复核说明在 docs/validation.md。
+打开 docs/telemetry.html，在第二个诊断包里插入 E5，再切换 Gray 判决检查。
 
 Extract the ZIP and open LaneScope.html. Switch between ADC and FFE + DFE.
+Open docs/telemetry.html and select EN to compare UART checks on a damaged diagnostic packet.
 Computation and imports run locally. Save the project JSON and any network files separately.
 Press / to search. Open Validation → Format pairs to compare two RTL formats.
 Try Scale transfer with channel 705 or 628 to test the first frame's LLR scale on a fresh frame.
