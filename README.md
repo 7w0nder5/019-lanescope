@@ -22,7 +22,7 @@
 
 ## 自己试一次
 
-[网页版](https://7w0nder5.github.io/019-lanescope/)和 `main` 的 `docs/index.html` 有 **57 个双语页面、47 组预设**。离线使用新版时，解压[当前源码](https://github.com/7w0nder5/019-lanescope/archive/refs/heads/main.zip)并打开 `docs/index.html`。v1.0.0 压缩包保留发布时的 56 个页面。
+[网页版](https://7w0nder5.github.io/019-lanescope/)和 `main` 的 `docs/index.html` 有 **58 个双语页面、47 组预设**。离线使用新版时，解压[当前源码](https://github.com/7w0nder5/019-lanescope/archive/refs/heads/main.zip)并打开 `docs/index.html`。v1.0.0 压缩包保留发布时的 56 个页面。
 
 点右侧实验名选择预设，手机先点「调参」。按 `/` 输入中英文名称或编号，按 ↑ ↓ 选择，回车打开。点图锁定光标，保存对照后再调参。可以直接分享[短距跳线的接收机对比](https://7w0nder5.github.io/019-lanescope/#jump/compare)或[通道 50895 的第一份载荷](https://7w0nder5.github.io/019-lanescope/#replay?channel=50895&replica=0)。手调参数请导出项目文件，外部网络文件单独保存。
 
@@ -34,6 +34,7 @@
 | 抽头越多，载荷结果越好吗 | [训练收敛](https://7w0nder5.github.io/019-lanescope/#convergence) · [留出调优](https://7w0nder5.github.io/019-lanescope/#optimize) | [结构选择](src/analysis.mjs) |
 | 逐位和整条路径的最佳决定是否一致 | [Viterbi 与 BCJR](https://7w0nder5.github.io/019-lanescope/#sequence) · [软信息](https://7w0nder5.github.io/019-lanescope/#posteriors) | [穷举短序列验证](tests/trellis.test.mjs) |
 | 前半帧的最佳倍率能改善后半帧吗 | [软信息校准](https://7w0nder5.github.io/019-lanescope/#calibration) · 默认算例从 1.99076 降到 1.99046 bit/UI | [分段验证与两位回溯](docs/methods.md) |
+| 第一帧的倍率能沿用到下一帧吗 | [通道 705](https://7w0nder5.github.io/019-lanescope/#transfer?channel=705) · [通道 628](https://7w0nder5.github.io/019-lanescope/#transfer?channel=628) | [跨帧复算与配对区间](docs/transfer.md) |
 | 一段连续错误要分到几个码字 | [链路纠错](https://7w0nder5.github.io/019-lanescope/#coding) · [交织](https://7w0nder5.github.io/019-lanescope/#interleave) | [RS(544,514) 和边界](docs/fec.md) |
 | 实测文件能否直接进入仿真 | [实测回放](https://7w0nder5.github.io/019-lanescope/#field) · [夹具去嵌](https://7w0nder5.github.io/019-lanescope/#fixture) | [原始数据与端口表](docs/measurements.md) |
 | 定点实现改变了哪些判决 | [定点误差](https://7w0nder5.github.io/019-lanescope/#arithmetic) · [软硬件联调](https://7w0nder5.github.io/019-lanescope/#cosim) | [SystemVerilog](rtl/lanescope_pam4_equalizer.sv) · [验证范围](docs/hardware.md) |
@@ -41,6 +42,12 @@
 | 定点系数该留几位小数 | [六种量程](https://7w0nder5.github.io/019-lanescope/#precision) | [逐周期对照与留出检验](docs/precision.md) |
 
 ## 研究结果
+
+### 只放大置信度，为什么会变差
+
+在[模拟通道 705](https://7w0nder5.github.io/019-lanescope/#transfer?channel=705) 的第二帧，放大软判决的置信度后仍错 5 位。错位带来 −0.095111 bit/UI，另外 4,091 位只挽回 0.000568 bit/UI。点「贡献累积」看标线处的下降。
+
+在 256 条通道上选择缩放策略，再用 512 条留出通道复核。相对不缩放，平均 GMI 增加 0.004847 bit/UI，111 条通道退步。与直接沿用首帧倍率相比，差值区间包含零。[逐通道记录](validation/transfer.json) · [方法与边界](docs/transfer.md) · `node tools/lab.mjs transfer 705`
 
 ### 反馈历史会让多少模型越过门槛
 

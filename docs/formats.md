@@ -14,6 +14,8 @@ node tools/lab.mjs capture first/capture.lsc
 node tools/lab.mjs run examples/jump.json --s2p first/sweep.s2p
 node tools/lab.mjs model 11949
 node tools/lab.mjs trial 27 0 --out channel-27
+node tools/lab.mjs transfer
+node tools/lab.mjs transfer 705
 ```
 
 - `list` 按行输出 ID、中文名、英文名，字段用制表符分隔。[所有预设的核心读数](../examples/results.csv) 可直接导入表格。
@@ -21,6 +23,7 @@ node tools/lab.mjs trial 27 0 --out channel-27
 - `capture` 按 LSC1 文件中的量化范围重建样本，用零门限偏置做直接判决。原工程若设置了非零门限偏置，两条路径的错误计数可以不同。
 - `model` 给出一阶反馈模型的参数、七状态稳态概率、转移矩阵、各状态的条件平均位错率及突发量。十进制种子须为非负安全整数。
 - `trial` 调用[生成研究数据的同一个函数](../validation/paired/experiment.mjs)。第一个参数是 0 至 131071 的通道编号，第二个是 0 或 1。终端返回 `record` 和 `config`。`--out` 另存该配置的物理链路实验。
+- `transfer` 汇总[跨帧校准记录](transfer.md)。指定 256 至 767 之间的留出通道编号后，程序重新生成两帧，返回 `report` 和 `replay`。网页「跨帧校准」导出的 JSON 在 `archive` 下保留这两个字段。`replay.trace.cumulative` 是每个符号结束时的累计 GMI 变化，以整帧符号数归一化。
 
 ### 网络输入
 

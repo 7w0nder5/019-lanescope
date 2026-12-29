@@ -46,6 +46,7 @@ docs/offline.txt
 docs/overview.png
 docs/precision.md
 docs/results.md
+docs/transfer.md
 docs/validation.md
 examples/aperture.json
 examples/backplane.json
@@ -140,6 +141,7 @@ src/strata.mjs
 src/symbols.mjs
 src/tdr.mjs
 src/touchstone.mjs
+src/transfer.mjs
 src/trellis.mjs
 tests/channel-tdr.test.mjs
 tests/channel-touchstone.test.mjs
@@ -163,6 +165,7 @@ tests/receiver.test.mjs
 tests/routes.test.mjs
 tests/strata.test.mjs
 tests/tie.test.mjs
+tests/transfer.test.mjs
 tests/trellis.test.mjs
 tools/build.mjs
 tools/check.mjs
@@ -250,6 +253,8 @@ validation/reference.py
 validation/ten-hours/config.json
 validation/ten-hours/minutes.jsonl
 validation/ten-hours/result.json
+validation/transfer.json
+validation/transfer.mjs
 web/app.mjs
 web/catalog.mjs
 web/channels.mjs
@@ -271,6 +276,7 @@ web/shell.mjs
 web/statistics.mjs
 web/style.css
 web/tie.mjs
+web/transfer.mjs
 web/util.mjs
 web/validation.mjs
 web/worker.mjs

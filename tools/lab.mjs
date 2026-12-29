@@ -14,12 +14,14 @@ import { configureTaps } from '../src/analysis.mjs'
 import { deembedFixtures } from '../src/fixture.mjs'
 import { writeTouchstone } from '../src/touchstone.mjs'
 import { draw,trial,COLUMNS } from '../validation/paired/experiment.mjs'
+import { DESIGN,END,transferReport,transferTrial } from '../src/transfer.mjs'
 
 const help=[
   'node tools/lab.mjs list',
   'node tools/lab.mjs run PRESET_OR_JSON [--s2p FILE | --s4p FILE --order "13|24"] [--out NEW_DIR] [--coded] [--tune]',
   'node tools/lab.mjs model SEED',
   'node tools/lab.mjs trial CHANNEL_ID REPLICA [--out NEW_DIR]',
+  'node tools/lab.mjs transfer [HELD_OUT_CHANNEL]',
   'node tools/lab.mjs capture FILE',
   'node tools/lab.mjs deembed MEASURED.s2p LEFT.s2p RIGHT.s2p NEW_DIR'
 ].join('\n')
@@ -88,6 +90,13 @@ function command(args) {
   if (!name||name==='--help') return help
   if (name==='list'&&args.length===1) return PRESETS.map(p=>[p.id,p.zh,p.en].join('\t')).join('\n')
   if (name==='run'&&a) return execute(a,rest)
+  if (name==='transfer'&&args.length<=2) {
+    const report=transferReport(JSON.parse(readFileSync(new URL('../validation/transfer.json',import.meta.url))))
+    if(a===undefined)return report
+    if(!/^[1-9][0-9]*$/.test(a)||Number(a)<DESIGN||Number(a)>=END)
+      throw RangeError('Held-out channel '+DESIGN+' to '+(END-1))
+    return {report,replay:transferTrial(Number(a),report.policy.power)}
+  }
   if (name==='trial'&&[3,5].includes(args.length)) {
     if (!/^(0|[1-9][0-9]*)$/.test(a)||!['0','1'].includes(rest[0])) throw Error('Expected channel ID and replica 0 or 1')
     if (args.length===5&&rest[1]!=='--out') throw Error('Expected --out NEW_DIR')

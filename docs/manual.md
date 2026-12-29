@@ -55,6 +55,8 @@
 
 在 [软信息校准](https://7w0nder5.github.io/019-lanescope/#calibration) 读出前段所选倍率，再比较后段两项 GMI。把种子从 19019 改成 19020，观察倍率相同而损失不同的情形。校准页导出的链路指标 JSON 和 CLI 的 `summary.json` 都把选定倍率与后段两项 GMI 放在 `calibration` 下，全帧 Brier 分数位于 `bcjr.brier`。
 
+接着打开[跨帧校准](https://7w0nder5.github.io/019-lanescope/#transfer?channel=705)。把通道从 705 改为 628，看黄线标出的应用倍率如何改变。切换到「贡献累积」检查次帧中哪一个符号造成的下降最大。下表按符号率汇总 512 条留出通道，改变单条回放不会重选策略。[分组依据、判决位与概率分数](transfer.md)
+
 ## 实验五　从错误位到纠错码字
 
 [链路纠错](https://7w0nder5.github.io/019-lanescope/#coding) 重新编码八个 RS 码字，经同一套物理前端与判决反馈处理后解码。比较纠错前的线上位错与解码后信息位错时要换分母。点不同码字查看综合式。

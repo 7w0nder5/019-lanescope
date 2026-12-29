@@ -1,4 +1,4 @@
-// Public URLs carry built-in identifiers and two sets of archived selectors
+// Public URLs carry built-in identifiers and archived selectors
 // only. Project files, measurements and manual link settings stay in memory.
 import { PRESETS } from '../src/presets.mjs'
 import { VIEWS } from './catalog.mjs'
@@ -9,6 +9,7 @@ const CHANNELS=131072
 const fraction=n=>[8,10,12,13,14,15].includes(n)
 const controls=new Map([
   ['pairs',[['formatA',fraction],['formatB',fraction]]],
+  ['transfer',[['channel',n=>n>=256&&n<768]]],
   ['replay',[['channel',n=>n>=0&&n<CHANNELS],['replica',n=>n===0||n===1]]]
 ])
 

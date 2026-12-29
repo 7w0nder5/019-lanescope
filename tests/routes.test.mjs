@@ -4,6 +4,16 @@ import { readRoute,publicRecipe,viewHash } from '../web/routes.mjs'
 import { PRESETS } from '../src/presets.mjs'
 import { VIEWS } from '../web/catalog.mjs'
 import { CHANNELS } from '../validation/paired/experiment.mjs'
+import { DESIGN,END } from '../src/transfer.mjs'
+
+test('scale transfer links restore only held-out channels',()=>{
+  for(const id of [DESIGN,END-1]){
+    const hash=viewHash({id:'transfer',options:{channel:id}})
+    assert.equal(hash,'#transfer?channel='+id)
+    assert.deepEqual(readRoute(hash).options,{channel:id})
+  }
+  for(const id of [DESIGN-1,END,'0256','256&channel=257'])assert.equal(readRoute('#transfer?channel='+id),null)
+})
 
 test('all preset and instrument combinations round trip, including old bare fragments',()=>{
   for(const preset of PRESETS) for(const v of VIEWS) {

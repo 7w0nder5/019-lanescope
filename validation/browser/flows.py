@@ -325,6 +325,7 @@ def mobile(page):
 def direct_links(page):
     for fragment,view,selectors in [
         ('pairs?formatA=10&formatB=12','pairs',{'formatA':'10','formatB':'12'}),
+        ('transfer?channel=767','transfer',{'channel':'767'}),
         ('replay?channel=50895&replica=0','replay',{'channel':'50895','replica':'0'})]:
         page.goto(entry+'?lang=en#'+fragment)
         ensure(page,view)
@@ -333,6 +334,14 @@ def direct_links(page):
         assert page.locator('html').get_attribute('lang')=='en'
         for name,value in selectors.items():
             assert page.locator(f'[data-option="{name}"]').input_value()==value
+        if view=='transfer':
+            saved = json.loads(download(page, 'results'))['archive']
+            cli = json.loads(subprocess.check_output(['node','tools/lab.mjs','transfer','767']))
+            assert saved['report']==cli['report']
+            assert saved['replay']['row']['id']==767
+            for web_row,cli_row in zip(saved['replay']['row']['scores'],cli['replay']['row']['scores'],strict=True):
+                assert all(abs(web_row[key]-cli_row[key])<1e-10 for key in ('gmi','brier'))
+            checkpoint('Transfer replay on a held-out channel and exported GMI and Brier scores')
     page.goto(entry+'#replay?channel=131072')
     ensure(page,'eye')
     assert page.url.endswith('#eye')

@@ -106,7 +106,7 @@ export function controls(s,t) {
     const explanation=s.id==='replay'
       ?t('在图下选择通道和载荷。点「应用设置」把选择送到实时接收机。','Select the channel and payload below the chart. Apply settings to send them to the receiver.')
       :t('这里使用归档数据。导出的报告仅包含本页记录，实时链路的设置会保留。','This view uses archived data. Exports include only this record. Live settings are preserved.')
-    const links=['pairs','precision','contrast','tie','replay','field'].filter(id=>id!==s.id)
+    const links=['transfer','pairs','precision','contrast','tie','replay','field'].filter(id=>id!==s.id)
     return `<div class="control-head"><h2>${icon('shield',18)}${t('验证记录','Validation')}</h2>
       ${button('dismiss','close','','mobile',t('收起','Close'))}</div>
       <div class="record-links">

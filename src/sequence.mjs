@@ -102,6 +102,18 @@ export function receiveSequence(config,data,clock,memory=2) {
     soft:{...soft,...reliability(soft.llr,expected),...score(expected,soft.decisions)}}
 }
 
+// Resolve exact grid ties toward the unscaled detector.
+export function bestScale(scales,fitGmi) {
+  if(!scales.length||scales.length!==fitGmi.length||!fitGmi.every(Number.isFinite)||
+     !scales.every(s=>s>0&&Number.isFinite(s))) throw RangeError('Calibration grid')
+  let best=0
+  for(let i=1;i<scales.length;i++){
+    if(fitGmi[i]>fitGmi[best] || (fitGmi[i]===fitGmi[best] &&
+       Math.abs(Math.log2(scales[i]))<Math.abs(Math.log2(scales[best])))) best=i
+  }
+  return scales[best]
+}
+
 // A backward recursion on the whole frame would leak later observations
 // into scale selection. Also drop FFE outputs that read past the split.
 export function calibrationSplit(receiver,expected) {
@@ -114,13 +126,8 @@ export function calibrationSplit(receiver,expected) {
   const prefix=bcjr(input.subarray(0,fitEnd),trellis,variance,initial)
   const fit=margins(prefix.llr,expected.slice(0,fitEnd))
   const fitGmi=scales.map(scale=>information(fit,scale))
-  let best=0
-  for(let i=1;i<scales.length;i++){
-    if(fitGmi[i]>fitGmi[best] || (fitGmi[i]===fitGmi[best] &&
-       Math.abs(Math.log2(scales[i]))<Math.abs(Math.log2(scales[best])))) best=i
-  }
-  const scale=scales[best]
+  const scale=bestScale(scales,fitGmi)
   const holdout=margins(soft.llr.subarray(split*2),expected.slice(split))
   const testGmi=scales.map(s=>information(holdout,s))
-  return {split,fitEnd,guard,scale,fitGmi,testGmi,baseline:information(holdout,1),calibrated:testGmi[best]}
+  return {split,fitEnd,guard,scale,fitGmi,testGmi,baseline:information(holdout,1),calibrated:testGmi[scales.indexOf(scale)]}
 }

@@ -22,7 +22,7 @@ Open [Symbol trace](https://7w0nder5.github.io/019-lanescope/?lang=en#trace) to 
 
 ## Run your own experiment
 
-The [hosted lab](https://7w0nder5.github.io/019-lanescope/?lang=en) and the current [source archive](https://github.com/7w0nder5/019-lanescope/archive/refs/heads/main.zip) include **57 bilingual instruments and 47 presets**. Extract the source and open `docs/index.html` for the current offline lab. The original v1.0.0 ZIP contains 56 instruments. Both run locally without a server.
+The [hosted lab](https://7w0nder5.github.io/019-lanescope/?lang=en) and the current [source archive](https://github.com/7w0nder5/019-lanescope/archive/refs/heads/main.zip) include **58 bilingual instruments and 47 presets**. Extract the source and open `docs/index.html` for the current offline lab. The original v1.0.0 ZIP contains 56 instruments. Both run locally without a server.
 
 Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experiment selector in Controls to switch presets. Links can restore [short-jumper receivers](https://7w0nder5.github.io/019-lanescope/?lang=en#jump/compare) and [channel 50895, first payload](https://7w0nder5.github.io/019-lanescope/?lang=en#replay?channel=50895&replica=0). Export manual edits as a project and keep imported networks separately. Reports exported from Validation contain the record and its selections. They omit active board settings and the names of imported files.
 
@@ -39,11 +39,18 @@ Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experimen
 | [Tuning](https://7w0nder5.github.io/019-lanescope/?lang=en#optimize) | Fit 30 layouts on the first 70% of training. Select on the training tail, refit, then score the payload. |
 | [Sequence detection](https://7w0nder5.github.io/019-lanescope/?lang=en#sequence) | Compare Viterbi and bitwise BCJR on a 16-state target. Use the calibration plot to check the likelihood model. |
 | [LLR calibration](https://7w0nder5.github.io/019-lanescope/?lang=en#calibration) | Decode the prefix separately, freeze the selected scale and score the suffix. On the default backplane, scaling by 1.4142 lowers suffix GMI from 1.99076 to 1.99046 bit/UI. |
+| [Scale transfer](https://7w0nder5.github.io/019-lanescope/?lang=en#transfer?channel=705) | Replay two independently generated frames on the same simulated channel. Compare the five costly errors on channel 705 with [channel 628](https://7w0nder5.github.io/019-lanescope/?lang=en#transfer?channel=628). |
 | [Coded frame](https://7w0nder5.github.io/019-lanescope/?lang=en#coding) | Send eight RS(544,514) words through the physical model. Compare the 43,520 wire bits with the 41,120 recovered information bits. |
 | [Measured channels](https://7w0nder5.github.io/019-lanescope/?lang=en#field) | Inspect 17 through paths from two public measurement sets. Only the S-parameters come from measurements. |
 | [Link to RTL](https://7w0nder5.github.io/019-lanescope/?lang=en#cosim) | Compare fixed-point output and Gray decisions on 294,912 payload symbols, including 21,323 cycles of backpressure. |
 
-## Reproduce two studies
+## Does a learned scale transfer to another frame?
+
+Fit a positive scale s to the known payload on frame 1. On frame 2 the receiver retrains, then applies s raised to an exponent chosen on 256 design channels. The selected exponent of 0.75 shrinks the scale toward one. On 512 held-out channels, mean empirical GMI increased by 0.004847 bit/UI over unit scaling. The stratified paired 95% interval was [0.003814, 0.005880]. Of those channels, 324 improved, 111 declined and 77 tied. Positive scaling preserves all hard decisions.
+
+Against direct transfer of s, the interval was [−0.000029, 0.000652]. This experiment leaves the advantage over direct transfer unresolved. These are synthetic, fixed-channel frame pairs. Use `node tools/lab.mjs transfer 705` to inspect the loss by bit and `node validation/transfer.mjs` to replay all 1,536 frames against the [archive](validation/transfer.json).
+
+## Reproduce the feedback studies
 
 The [feedback model](https://7w0nder5.github.io/019-lanescope/?lang=en#markov) isolates one postcursor. In case 11949, known history predicts a BER of 0.0002948. Actual feedback has a stationary BER of 0.001178. Once a burst starts, it reaches at least eight symbols with probability 0.1334. This separate example is independent of the backplane above.
 

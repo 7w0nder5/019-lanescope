@@ -2,8 +2,8 @@
   "engine": "Microsoft Edge",
   "version": "159.0.4402.78",
   "offline": true,
-  "seconds": 29.26600000000326,
-  "sha256": "44d48967c538a469c7ecf440262d193eb4426e641fbf627d671fb456c3ce3d56",
+  "seconds": 30.922000000005937,
+  "sha256": "9b0881ae07bafe9d9a46ff2bc7731bcb1259a8975909ff4fa6ab8b5b69c8a206",
   "runs": [
     {
       "language": "zh",
@@ -11,8 +11,8 @@
         1440,
         990
       ],
-      "views": 57,
-      "plots": 114,
+      "views": 58,
+      "plots": 118,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -388,6 +388,14 @@
         {
           "id": "study",
           "plots": 3,
+          "dimensions": [
+            886.65625,
+            386.09375
+          ]
+        },
+        {
+          "id": "transfer",
+          "plots": 4,
           "dimensions": [
             886.65625,
             386.09375
@@ -481,8 +489,8 @@
         390,
         844
       ],
-      "views": 57,
-      "plots": 114,
+      "views": 58,
+      "plots": 118,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -858,6 +866,14 @@
         {
           "id": "study",
           "plots": 3,
+          "dimensions": [
+            366,
+            303.828125
+          ]
+        },
+        {
+          "id": "transfer",
+          "plots": 4,
           "dimensions": [
             366,
             303.828125
@@ -951,8 +967,8 @@
         1440,
         990
       ],
-      "views": 57,
-      "plots": 114,
+      "views": 58,
+      "plots": 118,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -1328,6 +1344,14 @@
         {
           "id": "study",
           "plots": 3,
+          "dimensions": [
+            886.65625,
+            386.09375
+          ]
+        },
+        {
+          "id": "transfer",
+          "plots": 4,
           "dimensions": [
             886.65625,
             386.09375
@@ -1421,8 +1445,8 @@
         390,
         844
       ],
-      "views": 57,
-      "plots": 114,
+      "views": 58,
+      "plots": 118,
       "errors": 0,
       "externalRequests": 0,
       "overflows": [],
@@ -1798,6 +1822,14 @@
         {
           "id": "study",
           "plots": 3,
+          "dimensions": [
+            366,
+            303.828125
+          ]
+        },
+        {
+          "id": "transfer",
+          "plots": 4,
           "dimensions": [
             366,
             303.828125
@@ -1886,6 +1918,6 @@
       ]
     }
   ],
-  "totalViews": 228,
-  "totalPlots": 456
+  "totalViews": 232,
+  "totalPlots": 472
 }

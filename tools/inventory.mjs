@@ -5,11 +5,11 @@ function add(folder) {
     const name=folder+'/'+x.name
     if (x.isDirectory()&&x.name==='__pycache__') continue
     if (x.isDirectory()) add(name)
-    else if (x.isFile()&&/^[\w./-]+\.(png|mjs|css|html|py|sv|cpp|md|txt|json|jsonl|csv|csv\.gz)$/.test(name)) names.push(name)
+    else if (x.isFile()&&/^[\w./-]+\.(png|mjs|css|html|py|sv|pcf|cpp|md|txt|json|jsonl|csv|csv\.gz)$/.test(name)) names.push(name)
     else throw Error('Review file '+name)
   }
 }
-for (const folder of ['docs','tests','validation','examples','tools','src','web','rtl']) add(folder)
+for (const folder of ['docs','tests','validation','examples','tools','src','web','rtl','fpga']) add(folder)
 const path='tools/distribution.txt'
 if (!names.includes(path)) names.push(path)
 writeFileSync(path,names.sort().join('\n')+'\n')

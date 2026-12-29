@@ -10,15 +10,18 @@ Node.js 22 或以上，无第三方 npm 依赖。`build` 会重建 `docs/index.h
 
 ```sh
 node tools/examples.mjs --check
-node --test
+npm test
 node validation/audit.mjs
 node validation/paired/audit.mjs
 node validation/precision/audit.mjs
+node --test tests/transfer.test.mjs
 node tools/build.mjs
 node tools/check.mjs
 ```
 
 测试覆盖物理计算、误码统计、软判决、纠错、夹具、硬件模型、文件和交互数据结构。`tools/check.mjs` 核对源文件与归档摘要、末次计数、分层均值、软硬件记录和浏览器所测 HTML 的 SHA-256。GitHub Actions 在 Linux、Windows 和 macOS 运行检查，Linux 还编译求解器并做一秒启动测试。持续集成复查已发布的长测记录。
+
+要逐条重算[跨帧校准](transfer.md)的 768 条模拟通道，运行 `node validation/transfer.mjs`。默认只读，逐帧重建 1,536 次发送，核对倍率、GMI 和 Brier 分数。日常测试只重算代表通道，另对整个归档核对摘要、分层区间和结论。
 
 ## 2　十小时主测与五小时对照
 

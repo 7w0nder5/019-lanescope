@@ -36,7 +36,7 @@ def inputs():
         if path.suffix not in ('.png', '.gz'):
             content = content.decode('utf8').replace('\r\n', '\n').encode()
         result[name] = content
-    for folder in ['src', 'tools', 'tests', 'web', 'examples', 'rtl', 'docs', 'validation']:
+    for folder in ['src', 'tools', 'tests', 'web', 'examples', 'rtl', 'docs', 'validation', 'fpga']:
         for file in (ROOT / folder).rglob('*'):
             if file.is_file() and '__pycache__' not in file.parts:
                 if file.relative_to(ROOT).as_posix() not in result:

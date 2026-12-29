@@ -5,6 +5,7 @@ import { contrast } from './contrast.mjs'
 import { tiedPaths } from './tie.mjs'
 import { precision } from './precision.mjs'
 import { pairPage } from './pairs.mjs'
+import { transferPage } from './transfer.mjs'
 
 function pairedPage(t,r) {
   const m=metric,paths=r.paths
@@ -58,6 +59,7 @@ export function validation(ctx) {
   const {id,t,evidence:e}=ctx
   const m=metric
   if (id==='study') return pairedPage(t,e.paired)
+  if (id==='transfer') return transferPage(ctx,e.transfer)
   if (id==='tie') return tiedPaths(t,e.exact,ctx.options)
   if (id==='precision') return precision(t,e.precision,ctx.options)
   if (id==='pairs') return pairPage(t,e.pairs,ctx.options)

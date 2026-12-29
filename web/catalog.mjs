@@ -53,6 +53,7 @@ const entries=[
 
   ['field','实测回放','Measurement replay',-1,'复查 17 条公开实测通道的仿真载荷结果。','Inspect simulated payload results for 17 measured transmission paths.'],
   ['study','配对实验','Paired study',-1,'同一物理通道运行两个独立载荷，在通道层面比较接收机。','Compare receivers by channel, with two independent payloads per channel.'],
+  ['transfer','跨帧校准','Scale transfer',-1,'第一帧选出的 LLR 倍率，换一帧后还能用吗？在 512 条留出通道上比较直接沿用和缩向 1 两种策略。','Can an LLR scale carry over to the next frame? Compare direct transfer and shrinkage toward unity on 512 held-out channels.'],
   ['contrast','反馈的代价','Feedback trade-off',-1,'切换速率、走线和接收条件，比较反馈均衡挽回的错误位与新增的错误位。','Compare bits saved and errors added by feedback across rates, lengths and receiver conditions.'],
   ['tie','等距路径','Tied paths',-1,'复查通道 50895 的两条同分路径。改变一个观测值，查看哪条路径的平方距离更小。','Compare two equal-cost paths on channel 50895. Perturb a single observation to break the tie.'],
   ['replay','逐条复算','Trial replay',-1,'输入通道编号重算两组载荷，选一组送回接收机对比和眼图。','Recompute both payloads for any channel ID and open one in the live receiver lab.'],
