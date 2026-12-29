@@ -109,7 +109,13 @@ fpga/icebreaker.pcf
 fpga/implementation.json
 fpga/stream.py
 fpga/stream_tb.sv
+fpga/summary.json
+fpga/summary.md
+fpga/summary.py
+fpga/summary_board.sv
+fpga/summary_tb.sv
 fpga/test_bench.py
+fpga/test_summary.py
 fpga/transfer.json
 fpga/transfer.mjs
 package.json

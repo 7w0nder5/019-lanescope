@@ -24,6 +24,8 @@
 
 每帧仍传 4,104 字节。1 Mbaud、8N1 下仅传输就至少需要 41.04 ms，串口仍决定整帧回读速度。20 GBd 属于通道仿真，不能用来描述这块板卡。
 
+要连续核对重复回放，另有[24 字节诊断顶层](summary.md)。它在下一轮训练时回传计数和校验值，使用不同帧头，不改变本页的逐码协议。See [diagnostic replay](summary.md) for the paired build and UART timing checks.
+
 **Stream protocol.** One multiplier starts a symbol every six advancing edges under continuous load. Latency is nine advancing edges. Capture the sample, reference and coefficients on the input handshake. An output stall freezes the datapath, and synchronous reset discards both pending symbols. The decision commits before the next symbol selects its feedback operands. At 12 MHz the compute rate rises from 1.2 to 2.0 Msymbol/s at a cost of 30 extra logic cells and lower clock margin. UART alone takes at least 41.04 ms per frame. No physical board measurements were taken.
 
 ## 换一条路径，抽头要重训吗 / Tap transfer

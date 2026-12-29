@@ -1,0 +1,460 @@
+{
+  "target": "iCEBreaker v1.0e / iCE40UP5K-SG48",
+  "physicalBoardTested": false,
+  "clockMHz": 12,
+  "tools": {
+    "iverilog": "Icarus Verilog version 13.0 (stable) (v13_0)",
+    "yosys": "Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+    "nextpnr": "\"yowasp-nextpnr-ice40\" -- Next Generation Place and Route (Version nextpnr-0.11.1)"
+  },
+  "training": 1024,
+  "payload": 1024,
+  "teSummaryHex": "4c53313973303031000000000000ffff00000000d4f5e3d6",
+  "directed": {
+    "clean": {
+      "symbolErrors": 0,
+      "bitErrors": 0,
+      "saturations": 0,
+      "firstIndex": 65535,
+      "firstWord": 0,
+      "crc32": 1107785688
+    },
+    "lastLsb": {
+      "symbolErrors": 0,
+      "bitErrors": 0,
+      "saturations": 0,
+      "firstIndex": 65535,
+      "firstWord": 0,
+      "crc32": 889210702
+    },
+    "lastWrong": {
+      "symbolErrors": 1,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 1023,
+      "firstWord": 2883584,
+      "crc32": 2051682616
+    },
+    "mixed": {
+      "symbolErrors": 672,
+      "bitErrors": 1008,
+      "saturations": 0,
+      "firstIndex": 17,
+      "firstWord": 1573376,
+      "crc32": 2914375094
+    },
+    "allWrong": {
+      "symbolErrors": 1024,
+      "bitErrors": 2048,
+      "saturations": 0,
+      "firstIndex": 0,
+      "firstWord": 2621439,
+      "crc32": 1072309915
+    },
+    "clamp": {
+      "symbolErrors": 0,
+      "bitErrors": 0,
+      "saturations": 1024,
+      "firstIndex": 0,
+      "firstWord": 4849663,
+      "crc32": 4012858174
+    }
+  },
+  "streams": [
+    {
+      "file": "TEC_Whisper27in_THRU_G14G15.s4p",
+      "fit": "local",
+      "symbolErrors": 0,
+      "bitErrors": 0,
+      "saturations": 0,
+      "firstIndex": 65535,
+      "firstWord": 0,
+      "crc32": 3572884438
+    },
+    {
+      "file": "P1TX1_P2RX1.s4p",
+      "fit": "local",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835115,
+      "crc32": 4158848010
+    },
+    {
+      "file": "P1TX2_P2RX2.s4p",
+      "fit": "local",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835111,
+      "crc32": 3685957814
+    },
+    {
+      "file": "P1TX2_P2RX2.s4p",
+      "fit": "transferred",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835103,
+      "crc32": 3246604827
+    },
+    {
+      "file": "P1TX3_P2RX3.s4p",
+      "fit": "local",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 348,
+      "firstWord": 1835517,
+      "crc32": 3686266084
+    },
+    {
+      "file": "P1TX3_P2RX3.s4p",
+      "fit": "transferred",
+      "symbolErrors": 2,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835088,
+      "crc32": 1395325036
+    },
+    {
+      "file": "P1TX4_P2RX4.s4p",
+      "fit": "local",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835076,
+      "crc32": 1012522634
+    },
+    {
+      "file": "P1TX4_P2RX4.s4p",
+      "fit": "transferred",
+      "symbolErrors": 2,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835045,
+      "crc32": 2168265844
+    },
+    {
+      "file": "P1TX5_P2RX5.s4p",
+      "fit": "local",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835096,
+      "crc32": 1354516987
+    },
+    {
+      "file": "P1TX5_P2RX5.s4p",
+      "fit": "transferred",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835077,
+      "crc32": 1910074146
+    },
+    {
+      "file": "P1TX6_P2RX6.s4p",
+      "fit": "local",
+      "symbolErrors": 2,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835100,
+      "crc32": 2436087311
+    },
+    {
+      "file": "P1TX6_P2RX6.s4p",
+      "fit": "transferred",
+      "symbolErrors": 4,
+      "bitErrors": 4,
+      "saturations": 0,
+      "firstIndex": 41,
+      "firstWord": 1572360,
+      "crc32": 1777681571
+    },
+    {
+      "file": "P1TX7_P2RX7.s4p",
+      "fit": "local",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835109,
+      "crc32": 2441987450
+    },
+    {
+      "file": "P1TX7_P2RX7.s4p",
+      "fit": "transferred",
+      "symbolErrors": 5,
+      "bitErrors": 5,
+      "saturations": 0,
+      "firstIndex": 41,
+      "firstWord": 1572354,
+      "crc32": 4194011674
+    },
+    {
+      "file": "P1TX8_P2RX8.s4p",
+      "fit": "local",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 41,
+      "firstWord": 1572353,
+      "crc32": 2973307321
+    },
+    {
+      "file": "P1TX8_P2RX8.s4p",
+      "fit": "transferred",
+      "symbolErrors": 2,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835085,
+      "crc32": 3676293578
+    },
+    {
+      "file": "P2TX1_P1RX1.s4p",
+      "fit": "local",
+      "symbolErrors": 4,
+      "bitErrors": 4,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835090,
+      "crc32": 3116354246
+    },
+    {
+      "file": "P2TX1_P1RX1.s4p",
+      "fit": "transferred",
+      "symbolErrors": 4,
+      "bitErrors": 4,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835088,
+      "crc32": 1432692710
+    },
+    {
+      "file": "P2TX2_P1RX2.s4p",
+      "fit": "local",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835133,
+      "crc32": 2862878773
+    },
+    {
+      "file": "P2TX2_P1RX2.s4p",
+      "fit": "transferred",
+      "symbolErrors": 6,
+      "bitErrors": 6,
+      "saturations": 0,
+      "firstIndex": 41,
+      "firstWord": 1572365,
+      "crc32": 2912189863
+    },
+    {
+      "file": "P2TX3_P1RX3.s4p",
+      "fit": "local",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835084,
+      "crc32": 1195913512
+    },
+    {
+      "file": "P2TX3_P1RX3.s4p",
+      "fit": "transferred",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835085,
+      "crc32": 1277958791
+    },
+    {
+      "file": "P2TX4_P1RX4.s4p",
+      "fit": "local",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835098,
+      "crc32": 1850086387
+    },
+    {
+      "file": "P2TX4_P1RX4.s4p",
+      "fit": "transferred",
+      "symbolErrors": 4,
+      "bitErrors": 4,
+      "saturations": 0,
+      "firstIndex": 313,
+      "firstWord": 1310198,
+      "crc32": 1099792220
+    },
+    {
+      "file": "P2TX5_P1RX5.s4p",
+      "fit": "local",
+      "symbolErrors": 2,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835095,
+      "crc32": 1296080965
+    },
+    {
+      "file": "P2TX5_P1RX5.s4p",
+      "fit": "transferred",
+      "symbolErrors": 2,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835100,
+      "crc32": 128617073
+    },
+    {
+      "file": "P2TX6_P1RX6.s4p",
+      "fit": "local",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835103,
+      "crc32": 1460235661
+    },
+    {
+      "file": "P2TX6_P1RX6.s4p",
+      "fit": "transferred",
+      "symbolErrors": 2,
+      "bitErrors": 2,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835070,
+      "crc32": 1748318689
+    },
+    {
+      "file": "P2TX7_P1RX7.s4p",
+      "fit": "local",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835070,
+      "crc32": 2872214779
+    },
+    {
+      "file": "P2TX7_P1RX7.s4p",
+      "fit": "transferred",
+      "symbolErrors": 1,
+      "bitErrors": 1,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835056,
+      "crc32": 358079755
+    },
+    {
+      "file": "P2TX8_P1RX8.s4p",
+      "fit": "local",
+      "symbolErrors": 3,
+      "bitErrors": 3,
+      "saturations": 0,
+      "firstIndex": 405,
+      "firstWord": 1835095,
+      "crc32": 1278491643
+    },
+    {
+      "file": "P2TX8_P1RX8.s4p",
+      "fit": "transferred",
+      "symbolErrors": 4,
+      "bitErrors": 4,
+      "saturations": 0,
+      "firstIndex": 41,
+      "firstWord": 1572354,
+      "crc32": 1949947951
+    }
+  ],
+  "board": {
+    "bytes": 4104,
+    "frameSha256": "9ec02635ed84322bebbbe70ef8abfe8739213642f7f8e0a84dbad020b2abfe61",
+    "periodClocks": 506822,
+    "rtlFramesCompared": 2,
+    "netlistFramesCompared": 2,
+    "routes": [
+      {
+        "seed": 1,
+        "estimatedMHz": 25.724796295166016,
+        "logicCells": 1362,
+        "ramBlocks": 17,
+        "bitstreamSha256": "fe97234c49dff266e1157807b39f3f5e2363e6d83ed11bbb3b24dd94315f990b"
+      },
+      {
+        "seed": 2,
+        "estimatedMHz": 26.151996612548828,
+        "logicCells": 1362,
+        "ramBlocks": 17,
+        "bitstreamSha256": "2c5a1d89057de068926452ec49f551be7ae78db770295092cf97cd027a789968"
+      },
+      {
+        "seed": 3,
+        "estimatedMHz": 26.7065486907959,
+        "logicCells": 1362,
+        "ramBlocks": 17,
+        "bitstreamSha256": "e4d2cf2ca0421e0e99335a48e6a5ac18a66f3c721b6cbbd556165a93cf939364"
+      }
+    ]
+  },
+  "summary_board": {
+    "bytes": 24,
+    "frameSha256": "8af061c8eb0c493a3ff2f04a5061cf7b6e635b4bf71a4aa9b593e66867d384c6",
+    "periodClocks": 12293,
+    "rtlFramesCompared": 2,
+    "netlistFramesCompared": 2,
+    "routes": [
+      {
+        "seed": 1,
+        "estimatedMHz": 25.22322654724121,
+        "logicCells": 1552,
+        "ramBlocks": 9,
+        "bitstreamSha256": "7960081781d6fb05fada161e1c3ced6f3dfde7b0eaabef7734a995a992a16741"
+      },
+      {
+        "seed": 2,
+        "estimatedMHz": 25.013132095336914,
+        "logicCells": 1552,
+        "ramBlocks": 9,
+        "bitstreamSha256": "269377d2f02a26684139d90c1b491a2c191ce3e2c00d9d86826b021d84fe64a0"
+      },
+      {
+        "seed": 3,
+        "estimatedMHz": 25.013132095336914,
+        "logicCells": 1552,
+        "ramBlocks": 9,
+        "bitstreamSha256": "a79eda10b087c354cde4df5763685242ed8f930278280cc675f9ba27d8768cf3"
+      }
+    ]
+  },
+  "sources": {
+    "fpga/summary.py": "e9e75352d8f6cce9a803e447c257187843dbfc5c5147b33924a95231e8a899ba",
+    "fpga/summary_board.sv": "830511e90b66bf24bb0fe339b77ed42f6171838b5c93c2c476bdf5c13819dc0d",
+    "fpga/summary_tb.sv": "d558cbbe3fa03cadfc2ffdf4fd9d31384cceb59baa816633d6d3c703257417b7",
+    "fpga/board.sv": "60f85f9eca934cfe948f050eca76364985c044e17a10ff54b216e5ae9649b69f",
+    "fpga/experiment.sv": "ed385375218a00a0cf13840e7b83e295b279fcc74d71a220a9a5c7ad585e6de3",
+    "fpga/folded_equalizer.sv": "4b2c5553a322abbd382b076bf059f3a0eb359f930bfa14cfdc1eb032a25c6ce9",
+    "fpga/bench.py": "6fb4ebec61e9d721788d2648bd2dfe426624bf5ab6d0bb854ce141dcc427ce7a",
+    "fpga/stream.py": "0dd5c62e1d5da32a05d71d97445a58477ff25f352d67903ad9a23c5b8568190c",
+    "fpga/generate.mjs": "ec331a4bfcc428dd8b2252035470551acb3a5302daaf561a27fc4b984b745fe4",
+    "fpga/transfer.mjs": "2276125963df24e1e102b4670516f7f0198e5fef6bf1ce708dc6f4985e5ee36f",
+    "fpga/icebreaker.pcf": "2af5a3505b56623c767eacc7db8c33317f40cbfca47e592a55863ae5d9659a94",
+    "fpga/channels.py": "36e85d7ad55eff339588cfeaabe2f4b0f7c271b4471ddd8a39ea289251cae15d",
+    "rtl/lanescope_pam4_equalizer.sv": "aaa737ed2075fa2aaf62dabe6ff6f0045c062d7d7debffb41be9d40f4178e5dd"
+  }
+}

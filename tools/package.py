@@ -85,6 +85,7 @@ def main(output):
         for command in (['tools/examples.mjs', '--check'], ['tools/build.mjs'], ['tools/check.mjs'],
                         ['validation/audit.mjs'], ['validation/paired/audit.mjs'], ['validation/precision/audit.mjs']):
             subprocess.run(['node', *command], cwd=dest, check=True)
+        subprocess.run([sys.executable, '-B', 'fpga/test_summary.py'], cwd=dest, check=True)
         for key, expected in data.items():
             if (dest / key).read_bytes() != expected:
                 raise ValueError(f'Build changed {key}')
