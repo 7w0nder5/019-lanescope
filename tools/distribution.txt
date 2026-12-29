@@ -253,6 +253,7 @@ validation/reference.py
 validation/ten-hours/config.json
 validation/ten-hours/minutes.jsonl
 validation/ten-hours/result.json
+validation/transfer-splits.mjs
 validation/transfer.json
 validation/transfer.mjs
 web/app.mjs

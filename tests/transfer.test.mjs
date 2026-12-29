@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { transferTrial,transferReport,freezePolicy,DESIGN,END,POWERS } from '../src/transfer.mjs'
+import { transferSplits } from '../validation/transfer-splits.mjs'
 import { draw,CELLS } from '../validation/paired/experiment.mjs'
 import { simulate } from '../src/link.mjs'
 import { sequenceReceivers } from '../src/trellis.mjs'
@@ -119,4 +120,39 @@ test('bitwise gains sum to the paired GMI change even when five errors dominate'
   assert.equal(trace.bit,null)
   assert.ok(trace.cumulative.every(x=>x===0))
   assert.throws(()=>transferTrial(705,Infinity))
+})
+
+test('rotate complete design blocks without reusing any test channel in selection',()=>{
+  const splits=transferSplits(rows)
+  assert.equal(splits.length,15)
+  assert.equal(new Set(splits.map(s=>s.designBlocks.join(','))).size,15)
+  assert.equal(splits.filter(s=>s.power===.75).length,14)
+  assert.deepEqual(splits.filter(s=>s.power===1).map(s=>s.designBlocks),[[3,4]])
+  const gains=splits.map(s=>s.versusUnit)
+  assert.equal(Math.min(...gains).toFixed(6),'0.003979')
+  assert.equal(Math.max(...gains).toFixed(6),'0.005691')
+  // Recompute from stratum-major indexing, independently of the block filter.
+  const appearances=Array(END).fill(0)
+  for(const {designBlocks,power,versusUnit,versusDirect} of splits){
+    const train=POWERS.map(()=>0),test=POWERS.map(()=>0)
+    for(let cell=0;cell<CELLS;cell++){
+      for(let block=0;block<6;block++){
+        const id=block*CELLS+cell
+        const selected=designBlocks.includes(block)
+        if(selected)appearances[id]++
+        const sum=selected?train:test
+        rows[id].scores.forEach(({gmi},i)=>{sum[i]+=gmi})
+      }
+    }
+    const chosen=train.indexOf(Math.max(...train))
+    assert.equal(POWERS[chosen],power)
+    close((test[chosen]-test[0])/(END-DESIGN),versusUnit)
+    close((test[chosen]-test.at(-1))/(END-DESIGN),versusDirect)
+  }
+  assert.ok(appearances.every(x=>x===5))
+  const altered=structuredClone(rows)
+  for(const row of altered)if(row.id<3*CELLS||row.id>=5*CELLS)row.scores.reverse()
+  const special=transferSplits(altered).find(s=>s.designBlocks.join(',')==='3,4')
+  assert.equal(special.power,1)
+  assert.throws(()=>transferSplits(rows.slice(0,-1)))
 })
