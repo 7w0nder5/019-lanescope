@@ -63,14 +63,14 @@ export function channels(ctx) {
       [line(t('夹具去嵌','Fixture de-embedding'),t('频率','Frequency · GHz'),'S21 · dB',[curve(t('夹具内测量','Measured through fixtures'),ghz,d.measuredS21.map(db),{color:1}),curve(t('恢复 DUT','Recovered DUT'),ghz,d.recoveredS21.map(db),{color:0})]),
        line(t('重复测量不确定度','Repeatability uncertainty'),t('频率','Frequency · GHz'),t('复数幅度','Complex magnitude'),[curve(t('标准不确定度','Standard uncertainty'),ghz,d.uncertaintyS21,{color:2}),curve(t('95% 正态近似半宽','95% normal half-width'),ghz,d.confidence95S21,{color:3})])],
       table([t('频率 · GHz','Frequency · GHz'),t('S21 标准不确定度','S21 standard uncertainty'),t('95% 半宽','95% half-width')],rows),
-      t('示例采用确定性的内建左右夹具和 DUT。八次微扰测量分别去嵌，再以样本标准差传播重复性不确定度。','The example uses deterministic built-in left and right fixtures and a DUT. Eight perturbed measurements are de-embedded separately before repeatability uncertainty is propagated from sample standard deviation.'))
+      t('内建模型固定左右夹具和被测件（DUT）的参数。给八次模拟测量分别加入微扰，逐次去嵌，再由样本标准差计算重复性不确定度。','The built-in left and right fixtures and the device under test (DUT) have fixed parameters. The simulation de-embeds eight perturbed measurements separately and uses their sample standard deviation to estimate repeatability uncertainty.'))
   }
   if (id==='measured') {
     const d=memo('channel-measurements',()=>measurementEvidence(evidence)),r=d.paths.slice(0,12)
     return screen([m(t('公开测量文件','Measured files'),integer(d.sources.reduce((s,x)=>s+x.files,0))),m(t('频率行','Frequency rows'),integer(d.frequencies)),m(t('复数值','Complex values'),integer(d.complexValues)),m('scikit-rf',d.skrf)],
       [line(t('代表路径插损','Representative insertion loss'),t('频率','Frequency · GHz'),'Loss · dB',d.sources.map((x,i)=>curve(x.source,x.bandsGHz,x.lossDb,{color:i}))),barPlot(t('回放误码','Replay bit errors'),t('路径','Path'),t('错误位','Bit errors'),r.map((_,i)=>String(i+1)),[['ADC',r.map(x=>x.adc)],['DFE',r.map(x=>x.dfe)]])],
       table([t('来源','Source'),t('文件','Files'),t('频率行','Rows'),t('最大复数差','Max complex delta')],d.sources.map(x=>[x.source,x.files,integer(x.rows),x.maxComplexError.toExponential(2)])),
-      t('图表直接展示保留的公开测量派生量和接收机回放统计。','The plots directly show retained public-measurement derivatives and receiver replay statistics.'))
+      t('插损来自公开测量，误码数来自仿真。这里显示前 12 条路径的回放结果，全部 17 条见「实测回放」。','Insertion loss comes from measurements. Bit errors come from simulated payloads. This plot covers the first 12 paths. See Measurement replay for all 17.'))
   }
   if (id==='coupling') {
     const p=link.data.pulse,gain=10**(c.coupling/20),shift=c.skew*SPS

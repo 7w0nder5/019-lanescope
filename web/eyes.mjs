@@ -36,7 +36,7 @@ export function eyes(ctx) {
   const phase=t('采样偏移 · UI','Offset · UI')
   const errorLabel=t('错误位','Bit errors')
   const stage=t('接收路径','Receiver')
-  const observed=t('统计来自当前载荷。零次观测错误仍然有有限的统计上界。','Counts are from this payload. Zero observed errors still have a finite statistical upper bound.')
+  const observed=t('图中只统计这一帧。某个采样点没有观测到错误，仍需根据载荷长度估计 BER 上界。','Counts cover this payload. Even at a point with zero observed errors, the BER upper bound depends on the payload length.')
   if (id==='compare') {
     const rows=receiverRows(ctx)
     const physical=rows.slice(0,-1)
@@ -45,7 +45,7 @@ export function eyes(ctx) {
     const bars=(name,extract)=>barPlot(name,stage,name,['ADC','FFE','DFE','ML','MAP','Q8','REF'],[[name,rows.map(([,r])=>extract(r))]])
     return screen([m(t('最低误码','Lowest BER'),best[0]),m(errorLabel,best[1].bitErrors,t('位','bits')),m('BER',p(best[1].ber)),m(measured,integer(bits))],
       [bars(errorLabel,r=>r.bitErrors),bars('SER',r=>r.ser),bars(t('最长突发','Longest run'),r=>r.longest)],detail,
-      t('ML 与 MAP 使用两符号记忆。Q8 固定为四个前馈和两个反馈抽头。REF 读取真实历史，仅用于诊断。','ML and MAP use memory two. Q8 uses four forward and two feedback taps. REF reads known prior symbols as a diagnostic.'))
+      t('ML 与 MAP 保留前两个符号的记忆。Q8 固定用四个前馈和两个反馈抽头。图中的 REF 对应表中的「正确历史」，不参与最低误码率的排名。','ML and MAP use two symbols of memory. Q8 uses four feedforward and two feedback taps. REF is the Oracle row in the table and is excluded from the lowest BER ranking.'))
   }
   if (id==='trace') {
     const center=o.symbol??(rx.dfe.bursts[0]?.start??48)
@@ -94,7 +94,7 @@ export function eyes(ctx) {
     return screen([m(t('最低观测 BER','Minimum BER'),p(d.ber[best])),m(t('首个最低点','First minimum'),fmt(eye.phases[best]),'UI'),
       m(t('步长','Phase step'),fmt(eye.phases[1]-eye.phases[0],5),'UI'),m(measured,integer(bits))],
       [graph(t('相位','Phase'),phase,eye.phases,y),graph(t('电压','Voltage'),t('门限偏移','Slicer offset'),v.x,k=>v[k])],detail,
-      t('零错误绘在半个计数处。电压扫描单独改变判决门限，使用中心相位的原始反馈历史。','Zero counts plot at half a count. The voltage scan shifts only the slicer and uses the original center-phase feedback history.'))
+      t('对数坐标无法显示零值。没有观测到错误时，曲线按半个错误位除以载荷位数绘制。电压扫描只改判决门限，沿用中心相位的反馈历史。','On the log scale, zero errors plot at 0.5 divided by the payload bit count. The voltage scan shifts the slicer alone, keeping the feedback history from the center phase.'))
   }
   if (id==='contour') return screen(base,plotOrder.map(k=>
     withStage(grid(stageName(k),phase,t('门限偏移','Slicer offset'),eye.phases,eye.voltage,eye[k].map,{paint:'ber',floor:0.5/bits}),k)),detail,observed)

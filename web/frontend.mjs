@@ -57,11 +57,11 @@ function noisePage(ctx) {
     metric(t('信号 RMS','Signal RMS'),fmt(budget.rms.signal)),metric(t('串扰 RMS','Crosstalk RMS'),fmt(budget.rms.crosstalk)),
     metric(t('噪声 RMS','Noise RMS'),fmt(budget.rms.noise)),metric(t('量化 RMS','Quantization RMS'),fmt(budget.rms.quantization))
   ],[
-    barPlot(t('采样点噪声预算','Sampled noise budget'),t('分量','Component'),'RMS',names,[[t('实测 RMS','Measured RMS'),rmsValues]]),
+    barPlot(t('采样点噪声预算','Sampled noise budget'),t('分量','Component'),'RMS',names,[[t('仿真 RMS','Simulated RMS'),rmsValues]]),
     line(t('采样分量','Sampled components'),t('载荷符号','Payload symbol'),t('归一化电平','Normalized level'),[
       component(names[1],budget.series.crosstalk,1),component(names[2],budget.series.inputNoise,2),component(names[3],budget.series.quantization,3)])
   ],table([t('分量','Component'),'RMS',t('相对信号','Relative to signal')],names.map((name,i)=>[name,fmt(rmsValues[i]),percent(rmsValues[i]/budget.rms.signal)])),
-  t('各项在真实采样时刻单独取样。量化残差是量化输出减去未量化 ADC 输入。','Components are sampled at the actual sampling instants. Quantization residual is decoded ADC output minus the unquantized ADC input.'))
+  t('仿真在同一组采样时刻分别记录各分量。用 ADC 还原值减去量化前的输入，得到量化残差。','The simulation samples all components at the same instants. Subtract the unquantized input from the decoded ADC output to get the quantization residual.'))
 }
 
 function adcPage(ctx) {
@@ -75,7 +75,7 @@ function adcPage(ctx) {
     curve(t('载荷','Payload'),labels,values(d.counts),{bars:true,color:0})])],
   table([t('量','Quantity'),t('值','Value'),t('单位','Unit')],[
     [t('总码字','Total codes'),d.codes,''],[t('已占用码字','Occupied codes'),d.occupied,''],[t('满量程','Full scale'),'±'+fmt(c.fullScale),''],[t('量化误差 RMS','Quantization error RMS'),fmt(d.quantizationRms),'']
-  ]),t('中升型量化器报告真实载荷码占用、削顶和量化误差。直方图来自当前链路。','The midrise converter reports actual payload code occupancy, clipping and quantization error. The histogram comes from the current link.'))
+  ]),t('直方图统计当前仿真载荷中各个 ADC 码字出现的次数。下表列出中升型量化器用了多少个码字，以及量化误差的均方根。','The histogram counts ADC codes in the simulated payload. The table shows how many codes the midrise converter used and the RMS quantization error.'))
 }
 
 function rangeLabels(n) {
@@ -153,7 +153,7 @@ function scanPage(ctx) {
     line(t('抖动容限','Jitter tolerance'),t('正弦频率 · cycles / 1000 UI','SJ frequency · cycles / 1000 UI'),t('最大通过幅度','Maximum passing amplitude'),[
       curve(t('计算容限','Computed tolerance'),x,values(result.toleranceUi),{points:true,color:0})],{yRange:[0,y.at(-1)]})
   ],table([t('频率','Frequency'),t('零 SJ 错误','Zero-SJ errors'),t('容限','Tolerance'),t('扫描上限','Scan ceiling')],x.map((f,i)=>[fmt(f),result.baselineBitErrors[i],fmt(result.toleranceUi[i]),result.limited[i]?t('是','Yes'):t('否','No')])),
-  t('每个点在冻结的模拟波形和 DFE 抽头上重新运行采样时钟。跟踪模式执行现有非线性 PI 环。通过条件是错误数不超过该频率的零 SJ 基线加附加错误预算。该教学判据仅适用于本实验。','Each point reruns the sampling clock on the frozen simulated waveform with frozen DFE taps. Tracking mode executes the existing nonlinear PI loop. A point passes when errors do not exceed that frequency’s zero-SJ baseline plus the additional-error budget. This teaching criterion is not a standards-compliance limit.'),
+  t('每个点都重新运行采样时钟，波形和 DFE 抽头固定。跟踪模式使用非线性 PI 环。同一频率下，先统计正弦抖动为零时的错误位数，再加上附加错误预算，作为本次实验的通过上限。','Each point reruns the sampling clock with a fixed waveform and fixed DFE taps. Tracking uses the nonlinear PI loop. At each frequency, the error count must stay within the zero-SJ count plus the additional budget. This limit applies only to this experiment.'),
   [field('additionalErrors',t('附加错误预算','Additional error budget'),additionalErrors,0,128,1,'bit'),field('amplitudeSteps',t('幅度步数','Amplitude steps'),amplitudeSteps,5,31,2)])
 }
 

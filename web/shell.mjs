@@ -105,14 +105,14 @@ export function controls(s,t) {
   const {lang,config}=s
   if (viewInfo(s.id).group===6) {
     const explanation=s.id==='replay'
-      ?t('在图下选择通道和载荷。点「应用设置」把选择送到实时接收机。','Select the channel and payload below the chart. Apply settings to send them to the receiver.')
-      :t('本页读取存档。导出只含当前记录，切回眼图后仍用原来的链路参数。','Exports include this record only. Return to the eye diagram to use your live settings.')
+      ?t('「应用设置」会断开导入的网络，切换到所选通道。要导出该通道的链路数据，先应用设置。','Apply settings disconnects the imported network and loads the selected channel. Apply it before exporting link data.')
+      :t('导出只包含这条记录。回到眼图，仍可沿用之前的链路参数。','Exports include this record only. Return to the eye diagram to use your live settings.')
     const links=['transfer','pairs','precision','contrast','tie','replay','field'].filter(id=>id!==s.id)
     return `<div class="control-head"><h2>${icon('shield',18)}${t('验证记录','Validation')}</h2>
       ${button('dismiss','close','','mobile',t('收起','Close'))}</div>
       <div class="record-links">
         <p class="hint">${explanation}</p>
-        <h3>${t('关联实验','Explore records')}</h3>
+        <h3>${t('相关记录','Related records')}</h3>
         ${links.map(id=>`<button data-view="${id}">${viewInfo(id)[lang]}${icon('right',14)}</button>`).join('')}
         <h3>${t('实时链路','Live link')}</h3>
         <button data-view="eye">${t('返回接收眼图','Return to eye')}${icon('right',14)}</button>
@@ -126,9 +126,9 @@ export function controls(s,t) {
   const label=s.source?t('本地网络','Local network'):t('当前实验','Experiment')
   const dropdown=groups.map((g,i)=>`<option value="${i-1}" ${i-1===s.controls?'selected':''}>${g}</option>`).join('')
   let annotation=''
-  if (s.source) annotation=t('已接入本地网络，仿真走线参数仅用于板级对照。','Local network active. Board controls affect board references only.')
+  if (s.source) annotation=t('当前仿真使用导入的网络文件。走线参数只用于内建板对照。','The imported file sets the active network. Board settings describe the built-in reference only.')
   if (viewInfo(s.id).group===5&&s.id!=='confidence')
-    annotation=t('独立统计模型，使用本组参数。物理通道设置另存。','Separate statistical model. Physical link settings are preserved.')
+    annotation=t('本页单独计算统计模型。调整模型参数会保留原来的物理通道设置。','This model runs separately. Editing its parameters leaves the physical link settings in place.')
   return `<div class="control-head"><h2>${icon('taps',18)}${t('实验参数','Controls')}</h2>
     ${button('reset','reset',t('重置','Reset'),'subtle')}
     ${button('dismiss','close','','mobile',t('收起','Close'))}</div>
@@ -138,7 +138,7 @@ export function controls(s,t) {
       ${annotation?'<p class="hint">'+annotation+'</p>':''}
       ${keys.map(k=>control(k,config[k],s)).join('')}
     </div>
-    <div class="apply-foot"><p>${t('松开滑块重算','Release to recalculate')}</p>${button('run','reset',t('重新运行','Run again'),'outline')}</div>`
+    <div class="apply-foot"><p>${t('松开滑块或按回车重算','Release or press Enter to recalculate')}</p>${button('run','reset',t('重新运行','Run again'),'outline')}</div>`
 }
 
 function control(k,value,s) {

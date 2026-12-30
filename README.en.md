@@ -2,25 +2,33 @@
 
 **[Open the lab ↗](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)** · [v1.0.0 ZIP](https://github.com/7w0nder5/019-lanescope/releases/tag/v1.0.0) · [Checks](https://github.com/7w0nder5/019-lanescope/actions) · [中文](README.md)
 
-The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC output gives **1,405 errors**. A feedforward equalizer brings that count to **33**. Adding decision feedback leaves **11**.
+Open the eye diagram and check the Bit errors column below it. The default simulation sends 8,192 bits over a 370 mm backplane. Slicing the ADC output gives **1,405 errors**. Feedforward equalization (FFE) cuts that count to **33**. Adding decision feedback (DFE) leaves **11**.
 
 [![ADC and equalized eyes for a 26.5625 GBd PAM4 frame](docs/overview.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#eye)
 
-**[Streaming equalizer](fpga/README.md)** · Overlapping two symbols on one multiplier cuts the initiation interval from ten to six clocks. The design costs 30 extra logic cells and still meets 12 MHz at an estimated 19.98 MHz. Checked 167,963 outputs per run, including stalls and resets. Bitstream built, board untested.
+## One symbol every six clocks
 
-**[UART frame replay](https://7w0nder5.github.io/019-lanescope/telemetry.html?lang=en)** Insert E5 into the second packet. The first 24 bytes still pass the transport check, but Q8 and the Gray decision disagree. With a slicer cross-check, the decoder accepted no altered records and recovered the next complete packet in 211,712 single-edit trials on 32 simulated streams. [Counts](fpga/transport.json) · [Offline demo](docs/telemetry.html)
+The [streaming equalizer](fpga/README.md) starts multiplying the next symbol’s feedforward terms while it finishes the previous symbol’s feedback sum. With one multiplier, the initiation interval falls from ten clocks to six. The change costs 30 logic cells. The post-route estimate drops from 21.63 to 19.98 MHz, still above the 12 MHz target. Two simulation runs each checked 167,963 outputs, including stalls and resets. The bitstream is ready for a board test. No board measurements are available.
 
-**[UART bottleneck](fpga/summary.md)** · A 24-byte diagnostic frame fits inside the next training window. At 12 MHz the simulated TX frame period drops from 42.235 ms to 1.024 ms with the same equalizer. The tracked version adds a sequence number and a transport check within the 24 bytes, retaining error and saturation counts, the first fault and a CRC-32 of all payload records. Keep the 4,104-byte mode for per-symbol traces. Run `python -B fpga/summary.py` to replay synthetic cases.
+In [UART frame replay](https://7w0nder5.github.io/019-lanescope/telemetry.html?lang=en), select Insert E5 and clear the checkbox. Frame 1, the second packet, reappears. Its first 24 bytes still pass CRC-16 even though the Q8 value contradicts the recorded Gray decision.
 
-**[Tap reuse across paths](fpga/transfer.json)** Across 15 destination paths and four seeds, transferred taps gave 682 simulated bit errors and local training gave 648. Local training hurt 24 of 60 frames. Run `python -B fpga/stream.py` for the offline RTL regression.
+The full decoder checks both fields. Across 211,712 single-edit trials on 32 simulated streams, it rejected every altered record and recovered the next complete packet every time. [Counts](fpga/transport.json) · [Offline demo](docs/telemetry.html)
 
-**[Measured loss versus model](fpga/channels.json)** · Fit 1,000 lower-frequency samples and hold out 1,000 higher-frequency samples on each of 17 IEEE 802.3 paths. Adding a square-root term lowers median RMSE across 16 cable paths from 3.648 to 0.356 dB while peak absolute backplane error rises from 3.420 to 4.414 dB. Insertion loss is measured, receiver errors are simulated.
+The [24-byte diagnostic frame](fpga/summary.md) fits inside the next training window. At 12 MHz the simulated TX frame period drops from 42.235 ms to 1.024 ms with the same equalizer. The tracked version adds a sequence number and a transport check within the 24 bytes, retaining error and saturation counts, the first fault and a CRC-32 of all payload records. Keep the 4,104-byte mode for per-symbol traces. Run `python -B fpga/summary.py` to replay synthetic cases.
 
-**[Reproduce the simulation](tests/feedback-crossover.test.mjs)** · `node --test tests/feedback-crossover.test.mjs`
+## Changing the channel
 
-Replay the same 8,192 bits at six lengths. Feedback saves 22 errors over FFE at 370 mm but adds 95 at 600 mm. The oracle column uses known past decisions for diagnosis.
+The [tap reuse experiment](fpga/transfer.json) used four seeds on each of 15 destination paths. Transferred taps produced 682 simulated bit errors across 60 frames. Retraining on the new path cut the total to 648, though it increased errors on 24 individual frames. Run `python -B fpga/stream.py` for the offline RTL regression.
 
-**BER threshold of 0.001.** Feeding the receiver the correct symbol history yields 7 errors, or 0.0008545. Feeding back its own decisions gives 11 errors, or 0.001343. The history alone flips the decision on this frame.
+The [insertion loss model](fpga/channels.json) uses 1,000 low-frequency samples from each of 17 IEEE 802.3 paths for fitting and another 1,000 high-frequency samples per path for testing. Adding a square-root term lowers median RMSE across 16 cable paths from 3.648 to 0.356 dB while peak absolute backplane error rises from 3.420 to 4.414 dB. Insertion loss is measured, receiver errors are simulated.
+
+### Extending the trace to 600 mm
+
+Run `node --test tests/feedback-crossover.test.mjs` to print [the results for six trace lengths](tests/feedback-crossover.test.mjs).
+
+All six runs use the same 8,192 bits at the same rate. At 370 mm, feedback saves 22 errors over FFE alone. Set Trace length to 600 mm and the count rises from 1,418 with FFE to 1,513 with feedback, an extra 95 errors. The oracle column uses the known transmitted symbols for diagnosis.
+
+For the 370 mm row, suppose the **BER threshold is 0.001**. Feeding the receiver the correct symbol history yields 7 errors, or 0.0008545. Feeding back its own decisions gives 11 errors, or 0.001343. That one change takes the frame from below the threshold to above it.
 
 Open [Symbol trace](https://7w0nder5.github.io/019-lanescope/?lang=en#trace) to inspect the first error, then [Burst errors](https://7w0nder5.github.io/019-lanescope/?lang=en#bursts) to compare the two histories. The threshold is an exercise. A finite frame leaves uncertainty about long-run error rates.
 
@@ -30,9 +38,9 @@ The [hosted lab](https://7w0nder5.github.io/019-lanescope/?lang=en) and the curr
 
 Select ADC, FFE or FFE + DFE to update the eye, counts and highlighted table row together. Blue markers show positive eye heights at 0 UI. Use Raw bins to turn off smoothing and trace overlays.
 
-Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experiment selector in Controls to switch presets. Links can restore [short-jumper receivers](https://7w0nder5.github.io/019-lanescope/?lang=en#jump/compare) and [channel 50895, first payload](https://7w0nder5.github.io/019-lanescope/?lang=en#replay?channel=50895&replica=0). Export manual edits as a project and keep imported networks separately. Reports exported from Validation contain the record and its selections. They omit active board settings and the names of imported files.
+Links can restore [short-jumper receivers](https://7w0nder5.github.io/019-lanescope/?lang=en#jump/compare) and [channel 50895, first payload](https://7w0nder5.github.io/019-lanescope/?lang=en#replay?channel=50895&replica=0). Reports exported from Validation contain the record and its selections. They omit active board settings and the names of imported files.
 
-- Click the experiment name in Controls to load a preset. Press `/` to search for an instrument. On mobile, tap Tune to open Controls.
+- Click the experiment name in Controls to load a preset. Press `/`, type a name or number, then use ↑ ↓ and Enter to open an instrument. On mobile, tap Tune to open Controls.
 - Click a chart to pin a cursor, use arrow keys to move it and Esc to release it. Hold Shift for larger steps.
 - Save a snapshot, change one setting and inspect the change in physical-link DFE BER. Restore A to replay the saved settings. A new preset disconnects an imported network.
 - Export a standalone report for the current chart and a JSON project for the physical settings. Keep imported Touchstone data separately. Reloading resets the lab.
@@ -54,7 +62,7 @@ Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experimen
 
 Fit a positive scale s to the known payload on frame 1. On frame 2 the receiver retrains, then applies s raised to an exponent chosen on 256 design channels. The selected exponent of 0.75 shrinks the scale toward one. On 512 held-out channels, mean empirical GMI increased by 0.004847 bit/UI over unit scaling. The stratified paired 95% interval was [0.003814, 0.005880]. Of those channels, 324 improved, 111 declined and 77 tied. Positive scaling preserves all hard decisions.
 
-Against direct transfer of s, the interval was [−0.000029, 0.000652]. This experiment leaves the advantage over direct transfer unresolved. These are synthetic, fixed-channel frame pairs. Use `node tools/lab.mjs transfer 705` to inspect the loss by bit and `node validation/transfer.mjs` to replay all 1,536 frames against the [archive](validation/transfer.json).
+Against direct transfer of s, the interval was [−0.000029, 0.000652]. It spans zero, so the data leave the advantage over direct transfer unresolved. These are synthetic, fixed-channel frame pairs. Use `node tools/lab.mjs transfer 705` to inspect the loss by bit and `node validation/transfer.mjs` to replay all 1,536 frames against the [archive](validation/transfer.json).
 
 ## Reproduce the feedback studies
 
@@ -64,7 +72,7 @@ The [ten-hour run](https://7w0nder5.github.io/019-lanescope/?lang=en#endurance) 
 
 The [paired study](https://7w0nder5.github.io/019-lanescope/?lang=en#study) covers 131,072 simulated channels in 128 equally weighted strata. Two independent payloads per channel yield 1,073,741,824 bits per receiver path. Uncertainty estimates average the two payloads first, retaining the channel as the sampling unit. A second pass in reverse order checks repeatability and contributes no additional observations.
 
-The [feedback trade-off](https://7w0nder5.github.io/019-lanescope/?lang=en#contrast) is easy to miss. Compared with feedforward equalization alone, DFE saved 953,500 errors across 56,277 channels and added 1,112,345 across 26,358 channels. Feedback helped more channels than it hurt, yet the total error count increased.
+In the [DFE vs FFE comparison](https://7w0nder5.github.io/019-lanescope/?lang=en#contrast), DFE saved 953,500 errors across 56,277 channels and added 1,112,345 across 26,358 channels. Feedback helped more channels than it hurt, yet the total error count increased.
 
 [![Paired receiver results by channel loss](docs/media/study-en-1440.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#study)
 

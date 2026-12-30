@@ -231,7 +231,7 @@ function compare() {
   if (box.hidden||!result) return
   const a=s.baseline,b=result.summary
   const delta=b.dfe.ber-a.dfe.ber
-  const message=`${t('物理链路对照','Physical link snapshot')}　A ${probability(a.dfe.ber)} → B ${probability(b.dfe.ber)}　Δ BER ${delta>0?'+':''}${fmt(delta,5)}`
+  const message=`${t('DFE 误码率','DFE bit error rate')}　A ${probability(a.dfe.ber)} → B ${probability(b.dfe.ber)}　Δ BER ${delta>0?'+':''}${fmt(delta,5)}`
   box.innerHTML=`<span>${escape(message)}</span>${button('restore','reset',t('恢复 A','Restore A'),'subtle')}${button('compare','close','','',t('清除','Clear'))}`
 }
 function draw() {
@@ -261,8 +261,8 @@ function showPlot() {
   const caption=$('.trace-caption')
   caption.hidden=!chart.eye
   if(chart.eye) caption.textContent=s.rawBins?
-      t('原始分箱。每个色块对应一个相位和电平区间，光标显示样本数。','Raw bins. The cursor reads the sample count at each phase and level.'):
-      t('色标按本图每箱计数缩放。显示时沿电平轴平滑，光标读原始计数。','Brightness is normalized per plot. The display smooths across levels. The cursor reads raw counts.')
+      t('每个色块对应一个相位和电平区间。把光标移到色块上，读取这格的样本数。','Each cell covers one phase and level bin. Place the cursor on a cell to read its sample count.'):
+      t('越亮的地方样本越多。每幅图单独定标，沿电平轴平滑显示。光标读的是平滑前的样本数。','Brighter bins hold more samples. Each plot has its own scale and smooths across levels. The cursor reads the original counts.')
   $('#plot-tabs').innerHTML=result.model.plots.map((item,i)=>
     `<button type="button" data-plot="${i}" aria-pressed="${s.plot===i}">${escape(item.title)}</button>`).join('')
   const button=$('[data-plot="'+s.plot+'"]')
@@ -299,14 +299,14 @@ function probe(x,y) {
 
 function importDialog() {
   const file=(key,title,accept)=>`<label class="file">${icon('upload')}<span>${title}</span><input type="file" data-file="${key}" accept="${accept}"></label>`
-  modal(t('导入文件','Import files'),`<p>${t('文件仅在本机处理。选择项目恢复参数，或将实测网络接入当前链路。','Files are processed locally. Restore project settings or connect a measured network to this link.')}</p>
+  modal(t('导入文件','Import files'),`<p>${t('选 JSON 恢复项目参数，选 S2P 或 S4P 接入当前仿真。文件只在本机读取。','Choose JSON to restore settings or S2P or S4P to simulate a network. Files stay on this device.')}</p>
     ${file('project',t('项目参数 · JSON','Project · JSON'),'.json')}
     ${file('s2p',t('双端口网络 · S2P','Two-port · S2P'),'.s2p')}
     <label class="pair">${t('四端口配对 · 近端 | 远端','Port pairs · near | far')}
       <select id="pairs"><option value="13|24">1,3 | 2,4</option><option value="12|34">1,2 | 3,4</option><option value="14|23">1,4 | 2,3</option></select>
     </label>
     ${file('s4p',t('差分网络 · S4P','Differential · S4P'),'.s4p')}
-    <p>Touchstone 1.x · RI / MA / DB · 24 MiB<br>${t('四端口按所选配对转换为差模。文件频带需要覆盖半符号率，配对顺序请按实物核对。','The selected pairs define the differential ports. Check the wiring. The file must cover the Nyquist frequency.')}</p>
+    <p>Touchstone 1.x · RI / MA / DB · 24 MiB<br>${t('S4P 按上面的端口配对转换为差模。先按实际接线核对端口顺序，并确认文件的频率范围覆盖符号率的一半。','The selected pairs define the differential ports. Check the wiring. The file must cover the Nyquist frequency.')}</p>
     ${s.source?button('disconnect','close',t('断开实测网络','Disconnect network'),'outline'):''}`)
 }
 async function loadFile(input) {
@@ -342,7 +342,7 @@ async function loadFile(input) {
 function exportsDialog() {
   const item=(key,text)=>button(key,'save',text,'download')
   if (isValidation()) {
-    modal(t('导出验证记录','Export validation record'),`<p>${t('仅导出本页的验证结果。实时链路和本地文件需切回实时实验后单独导出。','Only this validation view is included. Return to a live instrument to export the active link.')}</p>
+    modal(t('导出验证记录','Export validation record'),`<p>${t('这里只导出当前验证记录。要导出正在仿真的链路，请先切回接收眼图。','Only this validation view is included. Return to a live instrument to export the active link.')}</p>
       ${item('report',t('验证报告','Validation report')+' · HTML')}
       ${item('results',t('数据与条件','Data and settings')+' · JSON')}
       ${item('image',t('当前图表','Current chart')+' · PNG')}
@@ -387,14 +387,14 @@ function exportResult(key) {
 }
 function help() {
   modal(t('使用指南','Quick guide'),`<ol>
-    <li>${t('在参数栏打开当前实验，选择不同的信道和观察方法。','Open the experiment selector in Controls to change the link and instrument.')}</li>
+    <li>${t('点「实验参数」下方的实验名可切换预设。只想换图、保留当前设置时，从「实验导航」选择。','Select the experiment name under Controls to load a preset. Use Instruments to switch views and keep your current settings.')}</li>
     <li>${t('拖动滑块或直接输入数字。松开或按回车后自动重算。','Drag a slider or enter a value. Release it or press Enter to recalculate.')}</li>
     <li>${t('点图锁定光标，再点一次释放。方向键移动，按住 Shift 加快。','Click to pin or release the cursor. Use the arrow keys to move it, Shift for larger steps.')}</li>
     <li>${t('眼图工具栏的「原始分箱」关闭平滑和轨迹叠加。换接收路径时，图下读数与表中标出的行一起切换。','Raw bins disables smoothing and the trace overlay. The eye readouts and highlighted table row follow the selected receiver.')}</li>
-    <li>${t('保存对照后再改变参数，可比较两次物理链路的 DFE 误码率。','Save a snapshot and change settings to compare physical-link DFE error rates.')}</li>
+    <li>${t('点「保存对照」记下当前链路 A，再改一个参数。图上方显示 A、B 两次的 DFE 误码率和差值。点「恢复 A」可退回原设置。','Select Snapshot to save link A, then change one setting. Compare the two DFE bit error rates above the chart. Restore A brings back the original settings.')}</li>
     <li>${t('按 / 搜索仪器，用 ↑ ↓ 选择，按回车打开。Esc 关闭弹窗或退出放大。','Press / to search. Use ↑ ↓ to select and Enter to open. Esc dismisses a dialog or enlarged plot.')}</li>
     <li>${t('网址可复现内置实验、量程配对或指定的回放通道。手动改动请导出项目，另存实测网络文件。','Links restore built-in experiments, format pairs or a replay channel. Export edited settings as a project and keep network files separately.')}</li>
-    </ol><p>${t('仿真结果用于电子工程学习与复现。实测回放使用公开的散射参数与模拟载荷，无法替代实物验收。','For engineering study and reproducible simulation. Replays combine measured S-parameters with simulated payloads. Hardware sign-off requires bench measurements.')}</p>`)
+    </ol><p>${t('「实测回放」里，公开测量提供 S 参数，载荷与误码数来自仿真。这些结果可供复算，实物验收仍需上板测量。','Measurement replay uses published S-parameters. The simulator generates the payload and counts the bit errors. Hardware sign-off still requires bench measurements.')}</p>`)
 }
 function expand() {
   const enabled=document.body.classList.toggle('expanded')
