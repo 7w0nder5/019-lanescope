@@ -1,17 +1,17 @@
 import { clamp,range } from '../src/math.mjs'
 import { fmt,probability } from './charts.mjs'
 
-export const COLORS=['#4bf1c2','#ffae66','#91bfff','#f584aa','#d9ef87','#c997ff','#f7e7ba','#69d2e8']
-const ink='#081c28'
-const mono='ui-monospace, "Cascadia Code", Consolas, monospace'
-const sans='Inter, "Segoe UI", "Microsoft YaHei", sans-serif'
+export const COLORS=['#ffca6c','#83c8f6','#ffa390','#a0e4c0','#f2a7cd','#c0b7ff','#efec9c','#7ccfd5']
+const ink='#161c22'
+const mono='Consolas, "SFMono-Regular", "Liberation Mono", monospace'
+const sans='"Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif'
 const finite=Number.isFinite
 const rgba=(rgb,a)=>rgb+Math.round(255*a).toString(16).padStart(2,'0')
 const at=(p,u)=>p[0]+u*(p[1]-p[0])
 const normal=(p,u)=>p[1]===p[0]?0.5:(u-p[0])/(p[1]-p[0])
 const label=v=>Math.abs(v)<1e-12?'0':fmt(v,4)
-const density=[[8,28,40],[7,42,59],[5,69,96],[4,108,136],[2,153,162],[4,196,171],[57,238,189],[211,254,172],[255,237,157]]
-const surface=[[9,30,44],[11,65,93],[23,125,151],[21,186,175],[125,225,164],[239,224,125],[244,139,65],[250,90,69]]
+const density=[[22,28,34],[65,51,45],[126,73,40],[185,95,45],[224,131,55],[243,166,71],[255,196,103],[255,225,151],[255,250,216]]
+const surface=[[22,28,34],[32,61,86],[37,99,130],[79,145,155],[145,181,150],[218,195,117],[244,153,77],[252,103,71]]
 function palette(colors,v) {
   const z=clamp(v,0,1)*(colors.length-1),a=Math.min(colors.length-2,Math.floor(z)),w=z-a
   return colors[a].map((k,i)=>Math.round(k+(colors[a+1][i]-k)*w))
@@ -52,7 +52,7 @@ function geometry(plot,width,height) {
     const margin=(yb[1]-yb[0])*0.09
     yb=[bars&&yb[0]===0?0:yb[0]-margin,yb[1]+margin]
   }
-  let l=compact?48:62,r=width-(compact?17:26),top=34,bottom=height-45
+  let l=compact?47:65,r=width-(compact?20:30),top=compact?35:42,bottom=height-(compact?50:56)
   if (plot.smith) {
     const size=Math.min(r-l,bottom-top)
     l=(l+r-size)/2
@@ -78,7 +78,7 @@ function stroke(g,x1,y1,x2,y2,color,width=1,dash=[]) {
   g.setLineDash([])
 }
 
-function matrix(g,plot,geo) {
+function matrix(g,plot,geo,rawBins) {
   const {l,r,top,bottom,x,y}=geo
   const {z,paint}=plot
   const nx=plot.x.length,ny=plot.y.length
@@ -89,17 +89,23 @@ function matrix(g,plot,geo) {
   const pic=c.createImageData(nx,ny)
   const isEye=paint==='density'
   const [lo,hi]=plot.domain??bounds(z,true)
+  // Keep the histogram untouched. Filtering affects only rendered density,
+  // never the cursor, percentiles, exported samples or mask counts.
+  const smooth=isEye&&!rawBins
+  const coef=[0.06136,0.24477,0.38774,0.24477,0.06136]
+  const matrix=smooth?z.map(column=>{
+    const filtered=new Float64Array(ny)
+    for(let j=0;j<ny;j++)for(let q=-2;q<=2;q++)filtered[j]+=coef[q+2]*(column[j+q]??0)
+    return filtered
+  }):z
+  const peak=smooth?bounds(matrix,true)[1]:hi
+  geo.scale=paint==='ber'?[plot.floor,1]:[lo,peak]
   const floor=plot.floor??1e-6
   const ratio=v=>paint==='ber' ? 1-Math.log10(Math.max(floor,v))/Math.log10(floor)
-    :isEye?(Math.max(0,v)/Math.max(1,0.79*hi))**0.83:normal([lo,hi],v)
+    :isEye?(Math.max(0,v)/Math.max(1,peak))**0.72:normal([lo,hi],v)
   const levels=Array.from({length:512},(_,i)=>palette(isEye?density:surface,i/511))
-  const coef=[0.06136,0.24477,0.38774,0.24477,0.06136]
   for (let i=0;i<nx;i++) for (let j=0;j<ny;j++) {
-    let v=z[i][j]
-    if (isEye) {
-      v=0
-      for (let q=-2;q<=2;q++) v+=coef[q+2]*(z[i][j+q]??0)
-    }
+    const v=matrix[i][j]
     const idx=4*((ny-j-1)*nx+i)
     const shade=levels[Math.round(511*clamp(ratio(v),0,1))]
     if (shade) {
@@ -110,13 +116,13 @@ function matrix(g,plot,geo) {
     }
   }
   c.putImageData(pic,0,0)
-  g.imageSmoothingEnabled=!plot.discrete
+  g.imageSmoothingEnabled=!plot.discrete&&!(isEye&&rawBins)
   g.imageSmoothingQuality='low'
   const xa=x(plot.x[0]),xb=x(plot.x.at(-1)),ya=y(plot.y[0]),yb=y(plot.y.at(-1))
   const dx=(xb-xa)/Math.max(1,nx-1),dy=(ya-yb)/Math.max(1,ny-1)
   g.drawImage(heat,xa-dx/2,yb-dy/2,xb-xa+dx,ya-yb+dy)
-  if (plot.wires) {
-    g.strokeStyle='#56ffdb26'
+  if (plot.wires&&!rawBins) {
+    g.strokeStyle='#fff5d520'
     g.lineWidth=0.7
     for (const values of plot.wires) {
       g.beginPath()
@@ -173,15 +179,20 @@ function axes(g,plot,geo) {
   const stepX=compact?4:Math.max(6,Math.floor((r-l)/87))
   const xs=plot.ticks ? Array.from(range(plot.ticks.length)) : plot.eye?Array.from(range(9,-1,0.25)):ticks(...xb,stepX)
   const ys=plot.logY?Array.from(range(yb[1]-yb[0]+1,yb[0])):plot.eye?Array.from(range(9,-4)):ticks(...yb,7)
-  g.font=(compact?10:11)+'px '+mono
+  g.font=(compact?11:13)+'px '+mono
   g.textAlign='center'
-  g.fillStyle='#94aebc'
-  const stride=Math.max(1,Math.ceil(xs.length*(plot.ticks?55:37)/(r-l)))
+  g.fillStyle='#c2c9d0'
+  const stride=Math.max(1,Math.ceil(xs.length*(plot.ticks?64:44)/(r-l)))
   xs.forEach((v,j)=>{
     const px=x(v)
     const zero=v===0
     stroke(g,px,top,px,bottom,zero?'#bed2db61':'#b1ccdc24',zero?1.2:0.9,zero&&plot.eye?[3,5]:[])
-    if (j%stride===0) g.fillText(plot.ticks?.[j]??label(v),clamp(px,l-3,r),bottom+17,plot.ticks?76:55)
+    if (j%stride===0||zero&&plot.eye) {
+      const value=plot.ticks?.[j]??label(v)
+      const max=Math.min(plot.ticks?80:55,(r-l)*stride/xs.length-2)
+      const half=Math.min(max,g.measureText(value).width)*0.5
+      g.fillText(value,clamp(px,half+4,width-half-4),bottom+19,max)
+    }
   })
   g.textAlign='right'
   ys.forEach(v=>{
@@ -192,23 +203,28 @@ function axes(g,plot,geo) {
   })
   g.strokeStyle='#8abdd33b'
   g.strokeRect(l,top,r-l,bottom-top)
-  g.fillStyle='#c4d7df'
-  g.font='11px '+sans
+  g.fillStyle='#e1e5e9'
+  g.font=(compact?11:13)+'px '+sans
   g.textAlign='left'
-  g.fillText(plot.yLabel,l,19,(r-l)*0.6)
+  g.fillText(plot.yLabel,compact?16:l,compact?20:25,plot.type==='grid'?(r-l)*0.5:r-l)
   g.textAlign='center'
-  g.fillText(plot.xLabel,(l+r)/2,height-8,width-20)
+  g.fillText(plot.xLabel,(l+r)/2,height-10,width-20)
   if (plot.type==='grid') {
-    const w=compact?48:86
-    const grad=g.createLinearGradient(r-w-23,0,r-23,0)
+    const w=compact?41:100
+    const right=r-(compact?40:54),yy=compact?17:21
+    const grad=g.createLinearGradient(right-w,0,right,0)
     const palette=plot.eye?density:surface
     palette.forEach((a,i)=>grad.addColorStop(i/(palette.length-1),'rgb('+a.join(',')+')'))
     g.fillStyle=grad
-    g.fillRect(r-w-23,12,w,5)
-    g.fillStyle='#a1bdc7'
-    g.font='10px '+mono
-    g.fillText('MIN',r-w-39,18)
-    g.fillText('MAX',r-9,18)
+    g.fillRect(right-w,yy-4,w,7)
+    g.fillStyle='#e1e5e9'
+    g.font=(compact?11:12)+'px '+mono
+    const [low,high]=geo.scale
+    const endpoint=x=>plot.paint==='ber'?probability(x):fmt(x,2)
+    g.textAlign='right'
+    g.fillText(endpoint(low),right-w-6,yy+4,compact?39:53)
+    g.textAlign='left'
+    g.fillText(endpoint(high),right+6,yy+4,compact?39:53)
   }
 }
 
@@ -274,7 +290,7 @@ function traces(g,plot,geo) {
   if (finite(plot.marker)) stroke(g,x(plot.marker),top,x(plot.marker),bottom,'#fff5a1',1.5,[2,4])
 }
 
-export function renderPlot(canvas,plot) {
+export function renderPlot(canvas,plot,rawBins=false) {
   const width=Math.round(canvas.clientWidth),height=Math.round(canvas.clientHeight)
   if (!width||!height) return null
   const scale=Math.min(3,Math.max(1,window.devicePixelRatio))
@@ -293,14 +309,22 @@ export function renderPlot(canvas,plot) {
     g.clip()
   }
   clip()
-  if (plot.type==='grid') matrix(g,plot,geo)
+  if (plot.type==='grid') matrix(g,plot,geo,rawBins)
   g.restore()
   axes(g,plot,geo)
   clip()
   if (plot.smith) smithGrid(g,geo)
   if (plot.type==='line') traces(g,plot,geo)
   if (plot.eye) {
-    for (let k=-2;k<=2;k+=2) stroke(g,l,y(k+plot.bias),r,y(k+plot.bias),'#ffa76e99',1,[5,6])
+    for (let k=-2;k<=2;k+=2) stroke(g,l,y(k+plot.bias),r,y(k+plot.bias),'#d9e1e9ae',1,[5,5])
+    // At 0 UI, show only positive percentile gaps. A closed eye has no span.
+    for (const row of plot.openings??[]) {
+      if (!row||row.gap<=0) continue
+      const a=y(row.center-row.gap/2),b=y(row.center+row.gap/2),mid=x(0)
+      const ink='#8ed8ff'
+      stroke(g,mid,a,mid,b,ink,1.6)
+      for(const edge of [a,b])stroke(g,mid-5,edge,mid+5,edge,ink,2)
+    }
     diamond(g,geo,plot)
   }
   g.restore()

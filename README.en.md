@@ -8,11 +8,11 @@ The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC
 
 **[Streaming equalizer](fpga/README.md)** · Overlapping two symbols on one multiplier cuts the initiation interval from ten to six clocks. The design costs 30 extra logic cells and still meets 12 MHz at an estimated 19.98 MHz. Checked 167,963 outputs per run, including stalls and resets. Bitstream built, board untested.
 
-**[Can a checked packet carry a wrong decision?](https://7w0nder5.github.io/019-lanescope/telemetry.html?lang=en)** Insert E5 into the second packet. The first 24 bytes still pass the transport check, but Q8 and the Gray decision disagree. With a slicer cross-check, the decoder accepted no altered records and recovered the next complete packet in 211,712 single-edit trials on 32 simulated streams. [Counts](fpga/transport.json) · [Offline demo](docs/telemetry.html)
+**[UART frame replay](https://7w0nder5.github.io/019-lanescope/telemetry.html?lang=en)** Insert E5 into the second packet. The first 24 bytes still pass the transport check, but Q8 and the Gray decision disagree. With a slicer cross-check, the decoder accepted no altered records and recovered the next complete packet in 211,712 single-edit trials on 32 simulated streams. [Counts](fpga/transport.json) · [Offline demo](docs/telemetry.html)
 
 **[UART bottleneck](fpga/summary.md)** · A 24-byte diagnostic frame fits inside the next training window. At 12 MHz the simulated TX frame period drops from 42.235 ms to 1.024 ms with the same equalizer. The tracked version adds a sequence number and a transport check within the 24 bytes, retaining error and saturation counts, the first fault and a CRC-32 of all payload records. Keep the 4,104-byte mode for per-symbol traces. Run `python -B fpga/summary.py` to replay synthetic cases.
 
-**[Do taps transfer?](fpga/transfer.json)** Across 15 destination paths and four seeds, transferred taps gave 682 simulated bit errors and local training gave 648. Local training hurt 24 of 60 frames. Run `python -B fpga/stream.py` for the offline RTL regression.
+**[Tap reuse across paths](fpga/transfer.json)** Across 15 destination paths and four seeds, transferred taps gave 682 simulated bit errors and local training gave 648. Local training hurt 24 of 60 frames. Run `python -B fpga/stream.py` for the offline RTL regression.
 
 **[Measured loss versus model](fpga/channels.json)** · Fit 1,000 lower-frequency samples and hold out 1,000 higher-frequency samples on each of 17 IEEE 802.3 paths. Adding a square-root term lowers median RMSE across 16 cable paths from 3.648 to 0.356 dB while peak absolute backplane error rises from 3.420 to 4.414 dB. Insertion loss is measured, receiver errors are simulated.
 
@@ -20,13 +20,15 @@ The same simulated 370 mm backplane carries the same 8,192 bits. Slicing the ADC
 
 Replay the same 8,192 bits at six lengths. Feedback saves 22 errors over FFE at 370 mm but adds 95 at 600 mm. The oracle column uses known past decisions for diagnosis.
 
-**Would the link pass a BER threshold of 0.001?** Feeding the receiver the correct symbol history yields 7 errors, or 0.0008545. Feeding back its own decisions gives 11 errors, or 0.001343. The history alone flips the decision on this frame.
+**BER threshold of 0.001.** Feeding the receiver the correct symbol history yields 7 errors, or 0.0008545. Feeding back its own decisions gives 11 errors, or 0.001343. The history alone flips the decision on this frame.
 
 Open [Symbol trace](https://7w0nder5.github.io/019-lanescope/?lang=en#trace) to inspect the first error, then [Burst errors](https://7w0nder5.github.io/019-lanescope/?lang=en#bursts) to compare the two histories. The threshold is an exercise. A finite frame leaves uncertainty about long-run error rates.
 
 ## Run your own experiment
 
 The [hosted lab](https://7w0nder5.github.io/019-lanescope/?lang=en) and the current [source archive](https://github.com/7w0nder5/019-lanescope/archive/refs/heads/main.zip) include **58 bilingual instruments and 47 presets**. Extract the source and open `docs/index.html` for the current offline lab. The original v1.0.0 ZIP contains 56 instruments. Both run locally without a server.
+
+Select ADC, FFE or FFE + DFE to update the eye, counts and highlighted table row together. Blue markers show positive eye heights at 0 UI. Use Raw bins to turn off smoothing and trace overlays.
 
 Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experiment selector in Controls to switch presets. Links can restore [short-jumper receivers](https://7w0nder5.github.io/019-lanescope/?lang=en#jump/compare) and [channel 50895, first payload](https://7w0nder5.github.io/019-lanescope/?lang=en#replay?channel=50895&replica=0). Export manual edits as a project and keep imported networks separately. Reports exported from Validation contain the record and its selections. They omit active board settings and the names of imported files.
 
@@ -48,7 +50,7 @@ Press `/`, type a name or number, then use ↑ ↓ and Enter. Open the experimen
 | [Measured channels](https://7w0nder5.github.io/019-lanescope/?lang=en#field) | Inspect 17 through paths from two public measurement sets. Only the S-parameters come from measurements. |
 | [Link to RTL](https://7w0nder5.github.io/019-lanescope/?lang=en#cosim) | Compare fixed-point output and Gray decisions on 294,912 payload symbols, including 21,323 cycles of backpressure. |
 
-## Does a learned scale transfer to another frame?
+## Reusing the LLR scale on a second frame
 
 Fit a positive scale s to the known payload on frame 1. On frame 2 the receiver retrains, then applies s raised to an exponent chosen on 256 design channels. The selected exponent of 0.75 shrinks the scale toward one. On 512 held-out channels, mean empirical GMI increased by 0.004847 bit/UI over unit scaling. The stratified paired 95% interval was [0.003814, 0.005880]. Of those channels, 324 improved, 111 declined and 77 tied. Positive scaling preserves all hard decisions.
 
@@ -66,7 +68,7 @@ The [feedback trade-off](https://7w0nder5.github.io/019-lanescope/?lang=en#contr
 
 [![Paired receiver results by channel loss](docs/media/study-en-1440.png)](https://7w0nder5.github.io/019-lanescope/?lang=en#study)
 
-**How much precision can a 16-bit tap afford?** Six elaborations of the same RTL ran for a combined 4,252,397,856 simulated cycles. Twelve fractional bits gave the fewest errors on the selection set. On held-out channels it saved 1,355,408 bit errors against the default 14, concentrated in frames where the 14-bit fraction clipped at least one tap. The gap against ten fractional bits was only 157 errors and its interval includes zero. [Compare 12 vs 14 by clipping](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs) · [Inspect 12 vs 10](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs?formatA=12&formatB=10) · [Explore tap precision](https://7w0nder5.github.io/019-lanescope/?lang=en#precision) · [Cycle checks](docs/precision.md) · [Paired differences](validation/precision/comparison.json)
+**Range and precision in 16-bit taps.** Six elaborations of the same RTL ran for a combined 4,252,397,856 simulated cycles. Twelve fractional bits gave the fewest errors on the selection set. On held-out channels it saved 1,355,408 bit errors against the default 14, concentrated in frames where the 14-bit fraction clipped at least one tap. The gap against ten fractional bits was only 157 errors and its interval includes zero. [Compare 12 vs 14 by clipping](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs) · [Inspect 12 vs 10](https://7w0nder5.github.io/019-lanescope/?lang=en#pairs?formatA=12&formatB=10) · [Explore tap precision](https://7w0nder5.github.io/019-lanescope/?lang=en#precision) · [Cycle checks](docs/precision.md) · [Paired differences](validation/precision/comparison.json)
 
 An independent Python, SciPy and C++ replay regenerated all 262,144 frames from channel IDs. Only one of 4,194,304 fields differed. On channel 50895, payload 0, two Viterbi paths give 1,064 and 1,062 bit errors. Exact integer metrics prove both minimize the same cost. [Break the tie](https://7w0nder5.github.io/019-lanescope/?lang=en#tie) by perturbing one observation. [Raw comparison](validation/population/summary.json) · [Proof](validation/population/exact.py)
 

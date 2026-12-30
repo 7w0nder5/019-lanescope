@@ -14,7 +14,7 @@ const workerUrl=URL.createObjectURL(new Blob([workerScript],{type:'text/javascri
 const worker=new Worker(workerUrl)
 const s={lang:new URLSearchParams(location.search).get('lang')==='en'?'en':'zh',
   id:'eye',recipe:PRESETS[0].id,config:settings(),source:null,modified:false,
-  group:0,controls:-1,plot:0,options:{},baseline:null}
+  group:0,controls:-1,plot:0,options:{},baseline:null,rawBins:false}
 const t=(zh,en)=>s.lang==='zh'?zh:en
 const dialog=$('#dialog')
 let seq=0,result=null,geo=null,toastTimer,loading=false,pin=false,probeX=0,probeY=0
@@ -70,7 +70,10 @@ function refreshMenu() {
   $('#controls').innerHTML=controls(s,t)
   $('#heading').innerHTML=heading(s,t)
   $('#intro').textContent=s.lang==='zh'?current().helpZh:current().helpEn
-  $('[data-do="compare"] span').textContent=s.baseline?t('清除对照','Clear snapshot'):t('保存对照','Snapshot')
+  const snapshot=$('[data-do="compare"]')
+  snapshot.title=s.baseline?t('清除对照','Clear snapshot'):t('保存对照','Snapshot')
+  snapshot.querySelector('span').textContent=snapshot.title
+  snapshot.setAttribute('aria-label',snapshot.title)
   $('[data-do="compare"]').hidden=isValidation()
   const controlsButton=$('[data-do="controls"]')
   const controlsName=isValidation()?t('记录','Records'):t('调参','Tune')
@@ -159,7 +162,8 @@ function status(isBusy) {
   const el=$('#run')
   el.innerHTML='<i></i>'+ (isBusy?t('计算中','Running'):current().group===6&&s.id!=='replay'?t('归档','Record'):t('已完成','Complete'))
   for (const action of ['save','table','compare']) $('[data-do="'+action+'"]').disabled=isBusy||!result
-  for (const button of $$('[data-do="apply"]')) button.disabled=isBusy||!result
+  for (const button of $$('[data-do="apply"],[data-plot],[data-do="bins"]')) button.disabled=isBusy||!result
+  if (!result) $('[data-do="bins"]').hidden=true
 }
 function errorOut(message) {
   result=null
@@ -209,7 +213,6 @@ worker.onmessage=event=>{
   result=event.data.result
   const {model:m}=result
   if (s.plot>=m.plots.length) s.plot=0
-  $('#metrics').innerHTML=metricCards(m.metrics)
   $('#details').innerHTML=renderTable(m.detail)
   $('.readouts').hidden=!m.detail
   $('.footnote').textContent=m.note
@@ -234,7 +237,7 @@ function compare() {
 function draw() {
   if (!plot()) return
   const canvas=$('canvas')
-  geo=renderPlot(canvas,plot())
+  geo=renderPlot(canvas,plot(),s.rawBins)
   if (!geo) return
   probeX=(geo.l+geo.r)/2
   probeY=(geo.top+geo.bottom)/2
@@ -244,6 +247,22 @@ function draw() {
 const observer=new ResizeObserver(()=>draw())
 function showPlot() {
   const chart=plot()
+  const raw=$('[data-do="bins"]')
+  raw.hidden=!chart.eye
+  raw.setAttribute('aria-pressed',String(s.rawBins))
+  const data=result.model
+  $('#metrics').innerHTML=metricCards(chart.metrics??data.metrics)
+  for(const [i,tr] of $$('#details tbody tr').entries()){
+    const active=chart.row===i
+    tr.classList.toggle('shown',active)
+    if (active) tr.setAttribute('aria-current','true')
+    else tr.removeAttribute('aria-current')
+  }
+  const caption=$('.trace-caption')
+  caption.hidden=!chart.eye
+  if(chart.eye) caption.textContent=s.rawBins?
+      t('原始分箱。每个色块对应一个相位和电平区间，光标显示样本数。','Raw bins. The cursor reads the sample count at each phase and level.'):
+      t('色标按本图每箱计数缩放。显示时沿电平轴平滑，光标读原始计数。','Brightness is normalized per plot. The display smooths across levels. The cursor reads raw counts.')
   $('#plot-tabs').innerHTML=result.model.plots.map((item,i)=>
     `<button type="button" data-plot="${i}" aria-pressed="${s.plot===i}">${escape(item.title)}</button>`).join('')
   const button=$('[data-plot="'+s.plot+'"]')
@@ -254,9 +273,11 @@ function showPlot() {
   if (chart.type==='line'&&!chart.overlay) {
     legend.innerHTML=chart.lines.slice(0,8).map((line,i)=>`<span><i style="background:${COLORS[(line.color??i)%COLORS.length]}"></i>${escape(line.label)}</span>`).join('')
   } else if (chart.eye) {
-    legend.innerHTML=`<span><i></i>${t('采样密度','Sample density')}</span><span><i class="dash"></i>${t('判决门限','Slicer thresholds')}</span>`
+    const gaps=chart.openings?.some(g=>g&&g.gap>0)
+    legend.innerHTML=`<span><i></i>${t('采样密度','Density')}</span><span><i class="dash"></i>${t('判决门限','Thresholds')}</span>`+
+      (gaps?`<span><i class="gap"></i>${t('中心眼高','Open gaps')}</span>`:'')
   } else legend.textContent=chart.title
-  $('.address').textContent=current().group===6?'V1.0.0':s.source?s.source.name:
+  $('.address').textContent=current().group===6?t('归档复算','Archived data'):s.source?s.source.name:
     current().group===5&&s.id!=='confidence'?'MODEL / '+s.config.chainSeed:s.config.rate+' GBd  ·  '+s.config.pattern
   draw()
 }
@@ -333,7 +354,7 @@ function exportsDialog() {
     ${item('config',t('项目参数','Project settings')+' · JSON')}
     ${item('image',t('当前图表','Current chart')+' · PNG')}
     ${item('csv',t('图表数值','Plot samples')+' · CSV')}
-    ${item('table',t('测量明细','Measurements')+' · CSV')}
+    ${item('table',t('数据明细','Data table')+' · CSV')}
     ${item('wire',t('逐符号数据','Payload trace')+' · CSV')}
     ${item('capture',t('ADC 二进制记录','Binary ADC capture')+' · LSC1')}
     ${item('sweep',t('当前双端口通道','Active two-port network')+' · S2P')}
@@ -355,7 +376,8 @@ function exportResult(key) {
   if (key==='report') {
     const conditions=record?result.summary:{...result.summary,options:s.options}
     const source=record?t('验证记录','Validation record'):sourceName()
-    save(report(current(),data,plot(),$('canvas').toDataURL(),conditions,source,s.lang),name+'.html','text/html;charset=utf-8')
+    const panel=plot().metrics?{...data,metrics:plot().metrics}:data
+    save(report(current(),panel,plot(),$('canvas').toDataURL(),conditions,source,s.lang),name+'.html','text/html;charset=utf-8')
   }
   if (key==='results') {
     const values=record?{...result.summary,detail:data.detail}:result.summary
@@ -367,7 +389,8 @@ function help() {
   modal(t('使用指南','Quick guide'),`<ol>
     <li>${t('在参数栏打开当前实验，选择不同的信道和观察方法。','Open the experiment selector in Controls to change the link and instrument.')}</li>
     <li>${t('拖动滑块或直接输入数字。松开或按回车后自动重算。','Drag a slider or enter a value. Release it or press Enter to recalculate.')}</li>
-    <li>${t('点一下图表锁定光标，再点一下释放。键盘方向键可以移动光标。','Click to pin or release the cursor. Arrow keys move it when focused.')}</li>
+    <li>${t('点图锁定光标，再点一次释放。方向键移动，按住 Shift 加快。','Click to pin or release the cursor. Use the arrow keys to move it, Shift for larger steps.')}</li>
+    <li>${t('眼图工具栏的「原始分箱」关闭平滑和轨迹叠加。换接收路径时，图下读数与表中标出的行一起切换。','Raw bins disables smoothing and the trace overlay. The eye readouts and highlighted table row follow the selected receiver.')}</li>
     <li>${t('保存对照后再改变参数，可比较两次物理链路的 DFE 误码率。','Save a snapshot and change settings to compare physical-link DFE error rates.')}</li>
     <li>${t('按 / 搜索仪器，用 ↑ ↓ 选择，按回车打开。Esc 关闭弹窗或退出放大。','Press / to search. Use ↑ ↓ to select and Enter to open. Esc dismisses a dialog or enlarged plot.')}</li>
     <li>${t('网址可复现内置实验、量程配对或指定的回放通道。手动改动请导出项目，另存实测网络文件。','Links restore built-in experiments, format pairs or a replay channel. Export edited settings as a project and keep network files separately.')}</li>
@@ -444,6 +467,11 @@ function action(name) {
       refreshMenu()
       run()
       break
+    case 'bins':
+      if (loading||!plot()?.eye) break
+      s.rawBins=!s.rawBins
+      showPlot()
+      break
     case 'expand':expand();break
     default:exportResult(name)
   }
@@ -465,6 +493,7 @@ document.addEventListener('click',e=>{
   } else if (d.plot!==undefined) {
     s.plot=Number(d.plot)
     showPlot()
+    $('[data-plot="'+s.plot+'"]').focus({preventScroll:true})
   } else if (d.do) action(d.do)
 })
 document.addEventListener('input',e=>{

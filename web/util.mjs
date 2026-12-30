@@ -60,10 +60,10 @@ export function report(view,model,plot,picture,summary,sourceName,lang) {
     t('教学仿真。导入测量需另行保存原始网络文件。','Educational simulation. Retain the original network file for imported data.')
   const items=model.metrics.map(m=>'<div>'+escape(m.name)+'<b>'+escape(m.value)+' '+escape(m.unit)+'</b></div>').join('')
   return '<!doctype html><html lang="'+lang+'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'+
-    '<title>'+escape(title)+'</title><style>body{max-width:950px;margin:3vw auto;padding:0 1rem;color:#12313a;font:15px/1.65 system-ui}'+
-    'img{width:100%;border-radius:8px}section{display:flex;gap:3vw;flex-wrap:wrap;margin:24px 0}b{display:block;font:600 19px monospace}'+
+    '<title>'+escape(title)+'</title><style>body{max-width:950px;margin:3vw auto;padding:0 1rem;color:#20262c;font:15px/1.65 "Segoe UI","Noto Sans SC",sans-serif}'+
+    'h1{font:700 30px/1.35 Cambria,"Noto Serif SC",serif}img{width:100%;height:auto}section{display:flex;gap:3vw;flex-wrap:wrap;margin:24px 0}b{display:block;font:600 19px Consolas,monospace}'+
     'article{overflow:auto}table{width:100%;font-size:14px;text-align:left;border-collapse:collapse}th,td{padding:.5rem;border-bottom:1px solid #ced5da}pre{white-space:pre-wrap;overflow-wrap:anywhere}'+
-    '@media print{img,table,section{break-inside:avoid}article{overflow:visible}}</style><body><small>019 / PAM4 LINK LAB / v1.0.0</small><h1>'+escape(title)+
+    '@media print{img,table,section{break-inside:avoid}article{overflow:visible}}</style><body><small>LaneScope　·　PAM4</small><h1>'+escape(title)+
     '</h1><p>'+escape(sourceName)+' · '+escape(plot.title)+'</p><section>'+items+'</section><img alt="'+escape(plot.title)+'" src="'+picture+'"><p>'+
     escape(model.note)+'</p><article>'+renderTable(model.detail)+'</article><h2>'+t('运行条件','Run conditions')+'</h2><pre>'+
     escape(JSON.stringify(summary,null,2))+'</pre><p>'+foot+'</p></body></html>'

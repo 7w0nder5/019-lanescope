@@ -2,9 +2,10 @@
   "engine": "Microsoft Edge",
   "version": "159.0.4402.78",
   "offline": true,
-  "sha256": "9b0881ae07bafe9d9a46ff2bc7731bcb1259a8975909ff4fa6ab8b5b69c8a206",
+  "sha256": "57a24c03c82f1b4557c621a7870050b487f096b4f919437b0fe556a23f2255b0",
   "stages": [
     "Ten download types and CLI parity",
+    "Raw density bins and synchronized receiver readouts, table rows and HTML reports",
     "Snapshot, restore, invalid entry, slider, choices and reset",
     "Language, cursor, focus, help, search, holdout apply and history",
     "Validation exports exclude the active board and preserve the live workspace",
@@ -24,14 +25,14 @@
   ],
   "exportedBytes": {
     "config": 910,
-    "image": 480118,
+    "image": 460288,
     "csv": 195031,
     "table": 219,
     "wire": 529531,
     "capture": 12320,
     "sweep": 197466,
     "taps": 804,
-    "report": 644691,
+    "report": 618389,
     "results": 1804
   },
   "errors": []

@@ -93,6 +93,32 @@ def exercise(page, temp):
         assert result[detector]['bitErrors'] == cli[detector]['bitErrors']
     checkpoint('Ten download types and CLI parity')
 
+    # Receiver tabs must switch both visible and exported readings.
+    original_samples = exports['csv']
+    action(page, 'bins')
+    assert page.locator('[data-do="bins"]').get_attribute('aria-pressed') == 'true'
+    assert download(page, 'csv') == original_samples
+    assert download(page, 'image') != exports['image']
+    action(page, 'bins')
+    for view in ('eye', 'mask', 'contour'):
+        page.evaluate('id=>{location.hash=id}', view)
+        ensure(page, view)
+        for i, detector in enumerate(['dfe', 'adc', 'linear']):
+            page.locator(f'[data-plot="{i}"]').evaluate('b=>b.click()')
+            row = page.locator('#details tr[aria-current="true"]')
+            assert row.locator('th').inner_text() == ['FFE + DFE', 'ADC', 'FFE'][i]
+            if view == 'mask':
+                hits = int(page.locator('#metrics strong').first.inner_text().replace(',', ''))
+                assert int(row.locator('td').last.inner_text()) == hits
+            else:
+                errors = result[detector]['bitErrors']
+                assert int(page.locator('#metrics strong').nth(1).inner_text()) == errors
+                assert row.locator('td').nth(1).inner_text() == page.locator('#metrics strong').first.inner_text()
+                assert f'<b>{errors} /'.encode() in download(page, 'report')
+    page.evaluate("()=>{location.hash='eye'}")
+    ensure(page, 'eye')
+    checkpoint('Raw density bins and synchronized receiver readouts, table rows and HTML reports')
+
     action(page, 'compare', '.view-actions')
     length = page.locator('input[type=number][data-key=length]')
     length.fill('180')

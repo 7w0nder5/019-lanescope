@@ -7,6 +7,7 @@ import { hardwareReplay } from '../src/equalizer.mjs'
 const keys=['adc','linear','dfe']
 const stages=['ADC','FFE','FFE + DFE']
 const stageName=k=>stages[keys.indexOf(k)]
+const plotOrder=['dfe','adc','linear']
 
 function eyePlot(eye,key,t,bias,mask=null) {
   const d=eye[key]
@@ -62,20 +63,28 @@ export function eyes(ctx) {
       [field('symbol',t('符号','Symbol'),center,0,c.count-1,1)])
   }
   const eye=memo('eye',()=>eyeDiagram(ctx.link,c.count>8192?33:65))
-  const d=eye.dfe,levels=d.center.levels
+  const d=eye.dfe
   const detail=table([stage,errorLabel,'BER','EVM',t('最小眼高','Min gap'),t('眼宽','Width')],keys.map(k=>
     [stageName(k),rx[k].bitErrors,p(rx[k].ber),percent(rx[k].evm),fmt(eye[k].center.levels.worst),fmt(eye[k].width)+' UI']))
-  const base=[m('BER · DFE',p(rx.dfe.ber),'','signal'),m(errorLabel,rx.dfe.bitErrors,'/ '+integer(bits)),
-    m(t('最小眼高','Min eye height'),fmt(levels.worst)),m(t('眼宽','Eye width'),fmt(d.width),'UI')]
-  const plots=(mask=null)=>['dfe','adc','linear'].map(k=>eyePlot(eye,k,t,c.slicer,mask))
+  const stageMetrics=k=>[m('BER · '+stageName(k),p(rx[k].ber),'','signal'),
+    m(errorLabel,rx[k].bitErrors,'/ '+integer(bits)),
+    m(t('最小眼高','Min eye height'),fmt(eye[k].center.levels.worst)),
+    m(t('眼宽','Eye width'),fmt(eye[k].width),'UI')]
+  const base=stageMetrics('dfe')
+  const withStage=(plot,k)=>({...plot,metrics:stageMetrics(k),row:keys.indexOf(k)})
+  const plots=(mask=null)=>plotOrder.map(k=>eyePlot(eye,k,t,c.slicer,mask))
   if (id==='eye') {
     const traces=memo('traces',()=>eyeTraces(ctx.link,108))
     const thin=traces.rows.map(r=>curve('DFE',traces.xs,r.dfe,{color:0,thin:true}))
-    const views=plots()
+    const views=plots().map((plot,i)=>{
+      const k=plotOrder[i]
+      // Only the center phase owns these percentile limits.
+      return withStage({...plot,openings:eye[k].center.levels.eyes},k)
+    })
     views[0].wires=traces.rows.map(row=>row.dfe)
     views[0].locations=traces.xs
     return screen(base,[...views,line(t('轨迹','Traces'),phase,level,thin,{yRange:[-5,5],xRange:[-1,1],overlay:true})],
-      detail,t('亮度表示采样密度。眼高取相邻电平的 1% 与 99% 分位差，眼宽为包含中心且三眼均打开的连续区间。','Brightness encodes sample density. Eye height uses adjacent 1st and 99th percentiles. Width spans the open region shared by all three eyes around the center.'))
+      detail,t('中心相位取 0 UI。眼高为上一级电平的第 1 百分位减去下一级的第 99 百分位。负值表示两级重叠。眼宽只计中心附近三眼同时打开的连续区间。','At 0 UI, subtract the lower level’s 99th percentile from the upper level’s 1st percentile. Negative gaps mark overlap. Width spans consecutive phases around zero with all three eyes open.'))
   }
   if (id==='phase') {
     const v=memo('threshold',()=>voltageSweep(ctx.link))
@@ -87,8 +96,8 @@ export function eyes(ctx) {
       [graph(t('相位','Phase'),phase,eye.phases,y),graph(t('电压','Voltage'),t('门限偏移','Slicer offset'),v.x,k=>v[k])],detail,
       t('零错误绘在半个计数处。电压扫描单独改变判决门限，使用中心相位的原始反馈历史。','Zero counts plot at half a count. The voltage scan shifts only the slicer and uses the original center-phase feedback history.'))
   }
-  if (id==='contour') return screen(base,['dfe','adc','linear'].map(k=>
-    grid(stageName(k),phase,t('门限偏移','Slicer offset'),eye.phases,eye.voltage,eye[k].map,{paint:'ber',floor:0.5/bits})),detail,observed)
+  if (id==='contour') return screen(base,plotOrder.map(k=>
+    withStage(grid(stageName(k),phase,t('门限偏移','Slicer offset'),eye.phases,eye.voltage,eye[k].map,{paint:'ber',floor:0.5/bits}),k)),detail,observed)
   if (id==='opening') {
     const v=d.v
     const histogram=keys.map((k,i)=>curve(stages[i],v,eye[k].center.hist.bins))
@@ -103,8 +112,14 @@ export function eyes(ctx) {
     const w=o.halfWidth??0.09,h=o.halfHeight??0.2
     const hits=keys.map(k=>maskHits(eye,k,w,h,c.slicer))
     const n=eye.phases.length*c.count
-    return screen([m(t('落罩点','DFE hits'),integer(hits[2].total)),m(t('落罩比例','Hit rate'),percent(hits[2].total/n,4)),
-      m(t('采样数','Samples'),integer(n)),m(t('相位数','Phases'),eye.phases.length)],plots({w,h}),
+    const readout=i=>[m(t('落罩点','Hits')+' · '+stages[i],integer(hits[i].total)),
+      m(t('落罩比例','Hit rate'),percent(hits[i].total/n,4)),
+      m(t('采样数','Samples'),integer(n)),m(t('相位数','Phases'),eye.phases.length)]
+    const panels=plots({w,h}).map((plot,i)=>{
+      const row=keys.indexOf(plotOrder[i])
+      return {...plot,metrics:readout(row),row}
+    })
+    return screen(panels[0].metrics,panels,
       table([stage,t('下眼','Lower'),t('中眼','Middle'),t('上眼','Upper'),t('合计','Total')],hits.map((r,i)=>[stages[i],...r.counts,r.total])),
       t('按电平直方图的箱中心判定。同一符号在多个相位可重复计数，眼罩用于教学。','Bin centers determine hits. A symbol can contribute at multiple phases. These are illustrative masks.'),
       [field('halfWidth',t('半宽','Half width'),w,0.01,0.48,0.01,'UI'),field('halfHeight',t('半高','Half height'),h,0.05,0.9,0.05)])

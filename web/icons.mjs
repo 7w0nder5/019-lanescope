@@ -30,5 +30,5 @@ export function icon(name,size=18) {
 }
 
 export function logo() {
-  return '<svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#0b303c"/><path d="M5 28C13 28 14 12 20 12S28 28 35 28" stroke="#50f5c5" stroke-width="2.8"/><path d="M5 12C13 12 14 28 20 28S28 12 35 12" stroke="#fff" stroke-width="2.8"/></svg>'
+  return '<svg class="logo" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M1 32H6L17 8H39M1 24H8L16 16H39M1 16H8L16 24H39M1 8H6L17 32H39" stroke="#184263" stroke-width="2.4"/><path d="M28 3V37" stroke="#b85b22" stroke-width="2"/></svg>'
 }

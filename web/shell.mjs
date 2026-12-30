@@ -15,7 +15,7 @@ export function shell(t,lang) {
     <div class="brand-area">
       ${button('nav','menu','','mobile',t('导航','Navigation'))}
       <a class="brand" href="#eye" data-view="eye">${logo()}<span>LaneScope</span></a>
-      <span class="brand-tag">PAM4 <i>/</i> ${t('高速链路实验台','LINK LAB')}</span>
+      <span class="brand-tag">PAM4　${t('链路仿真','Link simulation')}</span>
     </div>
     <div class="actions">
       ${button('open','files',t('导入','Import'),'optional-label')}
@@ -35,7 +35,7 @@ export function shell(t,lang) {
         ${button('dismiss','close','','mobile',t('收起','Dismiss'))}
       </div>
       <nav aria-label="${t('实验导航','Instruments')}"></nav>
-      <div class="nav-foot"><i class="green-dot"></i>${t('本地计算','Local computation')}<span>v1.0.0</span></div>
+      <div class="nav-foot"><a href="https://7w0nder5.github.io/019-lanescope/telemetry.html${lang==='en'?'?lang=en':''}" target="_blank" rel="noopener">${t('串口错帧回放','UART replay')} ↗</a></div>
     </aside>
     <main>
       <div class="title-line">
@@ -48,27 +48,30 @@ export function shell(t,lang) {
       <div class="sub" id="intro"></div>
       <div id="alert" hidden role="alert"></div>
       <section id="output" aria-live="off">
-        <div class="metrics" id="metrics"></div>
         <div id="baseline" hidden></div>
         <section class="instrument">
           <div class="screen-bar">
             <div id="plot-tabs" role="group" aria-label="${t('图表','Plot')}"></div>
             <div class="scope-btn">
               <span id="run" role="status"></span>
+              ${button('bins','grid',t('原始分箱','Raw bins'),'raw')}
               ${button('expand','expand','','',t('放大图表','Expand chart'))}
             </div>
           </div>
           <div class="graph">
-            <canvas tabindex="0"></canvas>
+            <canvas tabindex="0" role="img" aria-describedby="traceHint"></canvas>
+            <span class="sr-only" id="traceHint">${t('方向键移动光标，按住 Shift 加快，Esc 清除。','Move the cursor with arrow keys, Shift to accelerate, Escape to clear.')}</span>
             <div class="probe" hidden><i></i><b></b><output></output></div>
             <div class="wait" hidden><span></span>${t('正在计算','Computing')}</div>
           </div>
           <div class="scope-bottom"><div id="legend"></div><span class="address"></span></div>
+          <div class="trace-caption" hidden></div>
         </section>
+        <div class="metrics" id="metrics"></div>
         <div id="options"></div>
         <div class="readouts">
-          <div class="section-title"><h2>${t('测量明细','Measurements')}</h2>${button('table','save','CSV','subtle')}</div>
-          <div id="details" tabindex="0" role="region" aria-label="${t('测量明细','Measurements')}"></div>
+          <div class="section-title"><h2>${t('数据明细','Data table')}</h2>${button('table','save','CSV','subtle')}</div>
+          <div id="details" tabindex="0" role="region" aria-label="${t('数据明细','Data table')}"></div>
         </div>
         <p class="footnote"></p>
       </section>
@@ -82,7 +85,7 @@ export function navigation(s,t) {
   return GROUPS.map((g,i)=>{
     const expanded=i===s.group
     return `<div class="nav-group ${i===here.group?'current':''}">
-      <button data-group="${i}" aria-expanded="${expanded}">${icon(g.icon,19)}<span>${g[s.lang]}</span>${icon(expanded?'down':'right',14)}</button>
+      <button data-group="${i}" aria-expanded="${expanded}"><i>${String(i+1).padStart(2,'0')}</i><span>${g[s.lang]}</span>${icon(expanded?'down':'right',14)}</button>
       <div class="nav-list" ${expanded?'':'hidden'}>${g.items.map(v=>
           `<a href="${escape(viewHash(s,v.id,{}))}" data-view="${v.id}" ${here===v?'aria-current="page"':''}><span>${v[s.lang]}</span></a>`).join('')}</div>
     </div>`
@@ -90,10 +93,8 @@ export function navigation(s,t) {
 }
 
 export function heading(s,t) {
-  const view=viewInfo(s.id),group=GROUPS[view.group]
-  const index=String(view.index+1).padStart(2,'0')
-  return `<div class="crumb">${group[s.lang]} ${icon('right',12)} <span>${index} / ${VIEWS.length}</span></div>
-    <h1>${view[s.lang]}</h1>`
+  const view=viewInfo(s.id)
+  return `<h1>${view[s.lang]}</h1>`
 }
 
 export function ratio(value,min,max) {
@@ -105,7 +106,7 @@ export function controls(s,t) {
   if (viewInfo(s.id).group===6) {
     const explanation=s.id==='replay'
       ?t('在图下选择通道和载荷。点「应用设置」把选择送到实时接收机。','Select the channel and payload below the chart. Apply settings to send them to the receiver.')
-      :t('这里使用归档数据。导出的报告仅包含本页记录，实时链路的设置会保留。','This view uses archived data. Exports include only this record. Live settings are preserved.')
+      :t('本页读取存档。导出只含当前记录，切回眼图后仍用原来的链路参数。','Exports include this record only. Return to the eye diagram to use your live settings.')
     const links=['transfer','pairs','precision','contrast','tie','replay','field'].filter(id=>id!==s.id)
     return `<div class="control-head"><h2>${icon('shield',18)}${t('验证记录','Validation')}</h2>
       ${button('dismiss','close','','mobile',t('收起','Close'))}</div>
@@ -137,7 +138,7 @@ export function controls(s,t) {
       ${annotation?'<p class="hint">'+annotation+'</p>':''}
       ${keys.map(k=>control(k,config[k],s)).join('')}
     </div>
-    <div class="apply-foot"><p>${t('松开滑块自动重算','Recalculates on release')}</p>${button('run','reset',t('重新运行','Run again'),'outline')}</div>`
+    <div class="apply-foot"><p>${t('松开滑块重算','Release to recalculate')}</p>${button('run','reset',t('重新运行','Run again'),'outline')}</div>`
 }
 
 function control(k,value,s) {

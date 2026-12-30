@@ -21,7 +21,7 @@ export function pairPage(t,record,options={}) {
     metric(t('错误位 A − B','Bit errors A − B'),integer(r.difference)),
     metric('Δ BER',fmt(r.delta,8)),
     metric(t('A 少错的通道','A wins'),integer(r.better))],
-    [barPlot(t('误码差来自哪里','Error attribution'),axis,'A − B / bit',labels,[['A − B',r.bins.map(delta)]],
+    [barPlot(t('误码差分组','Error attribution'),axis,'A − B / bit',labels,[['A − B',r.bins.map(delta)]],
        {valueLabels:r.bins.map(bin=>bin.frames?(delta(bin)>0?'+':'')+integer(delta(bin)):'—')}),
      barPlot(t('帧数','Frame counts'),axis,t('帧','Frames'),labels,[[t('帧数','Frames'),r.bins.map(c=>c.frames)]]),
      barPlot(t('两种格式的错误位','Bit errors'),axis,'bit',labels,[['A',r.bins.map(c=>c.a)],['B',r.bins.map(c=>c.b)]]),

@@ -82,3 +82,26 @@ test('CSV quotes and escapes formula-like labels, keeps negative numeric data',(
 test('table content is escaped for HTML report export',()=>{
   assert.doesNotMatch(renderTable({header:['<test>'],rows:[['<script>']]}),/<script>|<test>/)
 })
+
+test('eye, mask and BER tabs report the selected signal path',()=>{
+  for(const id of ['eye','contour','mask']){
+    const {model}=engine.run({id,lang:'en',config:DEFAULTS})
+    assert.deepEqual(model.plots.slice(0,3).map(p=>p.row),[2,0,1])
+    for(const plot of model.plots.slice(0,3)){
+      const row=model.detail.rows[plot.row]
+      assert.equal(row[0],plot.title)
+      if(id==='mask'){
+        assert.equal(Number(plot.metrics[0].value.replaceAll(',','')),row[4])
+      }else{
+        assert.equal(Number(plot.metrics[1].value),[1405,33,11][plot.row])
+        assert.equal(plot.metrics[0].value,row[2])
+        assert.equal(plot.metrics[2].value,row[4])
+        assert.equal(plot.metrics[3].value+' UI',row[5])
+      }
+      if(id==='eye'){
+        const worst=Math.min(...plot.openings.map(o=>o.gap))
+        assert.equal(Number(plot.metrics[2].value),Number(worst.toFixed(3)))
+      }
+    }
+  }
+})

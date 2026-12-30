@@ -1,21 +1,21 @@
 // Stable URL fragments. Each page owns a distinct analysis, plot or measurement.
 const entries=[
-  ['eye','接收眼图','Receiver eye',-1,'扫描一个符号周期，比较采样端和均衡后的电平分布。','Scan one unit interval and compare the sampled and equalized levels.'],
-  ['compare','接收机对比','Receivers',4,'所有接收机共用同一批采样，理想反馈单独列出。','All paths see identical samples. The oracle uses known prior symbols.'],
+  ['eye','接收眼图','Receiver eye',-1,'ADC、前馈均衡和判决反馈共用一帧载荷。切换视图可核对各自的误码数。','ADC, FFE and FFE + DFE share a payload. Select a receiver to see its eye and error count.'],
+  ['compare','接收机对比','Receivers',4,'各接收机输入相同。REF 使用已知的前序符号，仅供诊断。','All paths see identical samples. The oracle uses known prior symbols.'],
   ['phase','相位浴盆曲线','Bathtub',3,'冻结定时环和抽头，在每个采样偏移重新进行反馈判决。','Hold timing and taps fixed and rerun feedback at every sampling offset.'],
   ['contour','误码等高图','BER map',3,'每个相位重放一次，纵向门限扫描保留该相位的判决历史。','Replay each phase and freeze its decision history for the vertical scan.'],
   ['opening','三眼开度','Eye opening',0,'用相邻电平的 99% 和 1% 分位数计算开度，负值表示重叠。','Compare the 99th and 1st percentiles of adjacent levels. Negative gaps indicate overlap.'],
   ['mask','眼罩测试','Mask test',3,'调整菱形眼罩，统计落在禁区内的采样点。','Resize the diamond masks and count samples inside them.'],
   ['trace','符号追踪','Symbol trace',0,'逐拍查看发送、采样、均衡和最终判决，定位第一处错误。','Follow the transmitted, sampled, equalized and decided symbols through the first error.'],
 
-  ['topology','物理截面','Channel layout',1,'按真实比例标出分段阻抗、封装电感和过孔电容。','Inspect section impedances, package inductance and via capacitance at their physical locations.'],
+  ['topology','物理截面','Channel layout',1,'横轴是板上距离。沿走线依次标注各段阻抗、封装电感和过孔电容。','Inspect section impedances, package inductance and via capacitance at their physical locations.'],
   ['response','散射参数','S-parameters',1,'比较插入、反射与群时延。导入实测网络后使用其原始频点。','Inspect transmission, reflection and group delay on the original frequency grid.'],
   ['smith','史密斯圆图','Smith chart',1,'在反射系数平面跟踪端口阻抗，检查互易性与无源性。','Follow input impedance on the reflection plane and check reciprocity and passivity.'],
-  ['pulse','脉冲响应','Pulse response',0,'扣除传播时延，观察预游标与后游标怎样形成码间干扰。','Remove bulk delay and inspect precursor and postcursor interference.'],
+  ['pulse','脉冲响应','Pulse response',0,'扣除传播时延后，主游标两侧的脉冲尾部会叠到相邻符号上。','Remove bulk delay and inspect precursor and postcursor interference.'],
   ['tdr','时域反射','TDR',1,'从 S11 变换到反射系数与表观阻抗。可切换频域窗。','Transform S11 into reflection and apparent impedance using a selectable window.'],
   ['locate','不连续点定位','Fault location',1,'用反射变化峰值估计距离，并与仿真几何位置对照。','Locate the largest reflection change and compare it with the board geometry.'],
   ['fixture','夹具去嵌','De-embedding',1,'级联两只已知夹具，去嵌并回代，估计重复测量不确定度。','Cascade known fixtures, de-embed, recascade and estimate repeatability.'],
-  ['measured','实测通道库','Measured links',1,'查看公开背板与线缆测量的派生结果，或导入本地 S2P 和 S4P。','Inspect derived public measurements or import your own S2P or S4P file.'],
+  ['measured','实测通道库','Measured links',1,'公开数据来自背板和线缆测量。导入 S2P 或 S4P 时，实测网络接入当前仿真链路。','Inspect derived public measurements or import your own S2P or S4P file.'],
   ['coupling','相邻串扰','Crosstalk',2,'分解主通道与独立干扰源，调节耦合和相对时延。','Separate the victim and aggressor and vary coupling and relative delay.'],
 
   ['tx','发送预加重','TX equalization',0,'观察三抽头发送滤波器的电平与频率响应。','Inspect level transitions and frequency response of the three-tap transmitter.'],
@@ -51,18 +51,18 @@ const entries=[
   ['importance','重要性抽样','Importance sampling',5,'移动高斯采样均值，再用似然权重还原原始尾概率。','Shift the Gaussian sampling mean and reweight each event to estimate the original tail.'],
   ['confidence','误码置信区间','BER uncertainty',0,'查看样本量限制、独立比特区间与按块重抽样的差异。','Inspect sample-size limits, independent-bit intervals and block resampling.'],
 
-  ['field','实测回放','Measurement replay',-1,'复查 17 条公开实测通道的仿真载荷结果。','Inspect simulated payload results for 17 measured transmission paths.'],
+  ['field','实测回放','Measurement replay',-1,'17 条通道的 S 参数来自公开测量，误码数来自仿真载荷。','Inspect simulated payload results for 17 measured transmission paths.'],
   ['study','配对实验','Paired study',-1,'同一物理通道运行两个独立载荷，在通道层面比较接收机。','Compare receivers by channel, with two independent payloads per channel.'],
-  ['transfer','跨帧校准','Scale transfer',-1,'第一帧选出的 LLR 倍率，换一帧后还能用吗？在 512 条留出通道上比较直接沿用和缩向 1 两种策略。','Can an LLR scale carry over to the next frame? Compare direct transfer and shrinkage toward unity on 512 held-out channels.'],
+  ['transfer','跨帧校准','Scale transfer',-1,'首帧拟合 LLR 倍率，次帧检验。512 条留出通道分别使用原倍率和向 1 收缩的倍率。','Fit the LLR scale on frame 1. Compare direct reuse with shrinkage toward 1 on frame 2 across 512 held-out channels.'],
   ['contrast','反馈的代价','Feedback trade-off',-1,'切换速率、走线和接收条件，比较反馈均衡挽回的错误位与新增的错误位。','Compare bits saved and errors added by feedback across rates, lengths and receiver conditions.'],
-  ['tie','等距路径','Tied paths',-1,'复查通道 50895 的两条同分路径。改变一个观测值，查看哪条路径的平方距离更小。','Compare two equal-cost paths on channel 50895. Perturb a single observation to break the tie.'],
+  ['tie','等距路径','Tied paths',-1,'通道 50895 有两条等距路径。改变一个观测值，比较两条路径的平方距离。','Compare two equal-cost paths on channel 50895. Perturb a single observation to break the tie.'],
   ['replay','逐条复算','Trial replay',-1,'输入通道编号重算两组载荷，选一组送回接收机对比和眼图。','Recompute both payloads for any channel ID and open one in the live receiver lab.'],
   ['endurance','连续主测','Endurance',-1,'检查分钟记录、分组统计与两次独立运行的数值残差。','Inspect minute records, parameter bins and numerical residuals from both runs.'],
   ['circuit','电路复核','Circuit reference',-1,'对照独立数值计算和 ngspice 分布参数电路。','Compare independent numerical and ngspice distributed circuit calculations.'],
-  ['formal','硬件验证','RTL verification',-1,'查看逐周期比对、复位、反压、形式验证和综合记录。','Inspect cycle comparisons, resets, stalls, formal checks and synthesis.'],
-  ['cosim','软硬件联调','Link to RTL',-1,'让合成通道与实测回放的 ADC 样本穿过同一个 RTL 核，逐符号核对定点计算。','Feed the same RTL core with simulated and measured-channel ADC streams and check every payload decision.'],
+  ['formal','硬件验证','RTL verification',-1,'归档包括逐周期仿真、复位与反压测试、形式验证及综合记录。未上板。','Cycle checks, resets, stalls, formal proofs and synthesis. No board measurements.'],
+  ['cosim','软硬件联调','Link to RTL',-1,'合成通道与实测网络的仿真样本送入同一个 RTL 核，按符号核对定点结果。','Feed the same RTL core with simulated and measured-channel ADC streams and check every payload decision.'],
   ['precision','系数量程','Tap precision',-1,'固定系数总位宽，比较六种 RTL 小数位配置。先在半数通道上选型，再用另一半检验。','Keep tap width fixed. Select a fractional format on half the channels and check it on the other half.'],
-  ['pairs','量程配对','Format pairs',-1,'从六种 RTL 格式中选两种。两者接收相同的帧，错误位差集中在哪一组？','Pick two RTL formats. Where do their error counts diverge on identical frames?'],
+  ['pairs','量程配对','Format pairs',-1,'两套 RTL 格式处理同一帧，再按抽头是否限幅分组，逐组统计误码数之差。','Compare bit errors on identical frames grouped by which of the two tap formats clipped.'],
   ['audit','复现实验','Reproduction',-1,'检查独立求解器的观测范围、最大差异与复现入口。','Review the scope, maximum differences and reproduction commands of independent checks.']
 ]
 const chapters=[
